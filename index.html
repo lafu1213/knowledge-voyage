@@ -2120,7 +2120,7 @@ function icrtClip(e, s, t) { return e.a ? `icrt:${e.a}#${s},${t}` : ""; }
 function icrtQuestions() {
   const out = [];
   ICRT.eps.forEach(e => (e.qz || []).forEach((x, i) => out.push({
-    id: `icrt-${e.d}-q${i + 1}`, subject: ICRT_SUBJ, unit: icrtUnitName(e), type: "新聞測驗", q: x.q, opts: x.o.slice(), ans: x.a,
+    id: `icrt-${e.d}-q${x.n || i + 1}`, subject: ICRT_SUBJ, unit: icrtUnitName(e), type: "新聞測驗", q: x.q, opts: x.o.slice(), ans: x.a,
     exp: `Answer: ${"ABCD"[x.a]}. ${x.o[x.a]}`, diagram: icrtClip(e, x.s, x.e) || "聽：" + x.q, src: "icrt" })));
   return out;
 }
