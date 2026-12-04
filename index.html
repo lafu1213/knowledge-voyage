@@ -983,11 +983,14 @@
   .icrt-ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
   .icrt-ctl button { padding: 8px 14px; }
   .icrt-slow { font-size: .82rem; opacity: .85; margin-left: auto; white-space: nowrap; }
-  .icrt-sents { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 12px; background: rgba(14,165,233,.08); border: 1px solid rgba(14,165,233,.35); }
-  .icrt-s { display: flex; gap: 8px; align-items: flex-start; text-align: left; font: inherit; font-size: .98rem; line-height: 1.45; padding: 7px 10px; border-radius: 10px; border: 0; background: transparent; color: inherit; cursor: pointer; }
+  .icrt-sents { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 12px; background: rgba(14,165,233,.08); border: 1px solid rgba(14,165,233,.35); position: relative; }
+  .icrt-sec { position: sticky; top: -6px; z-index: 1; font-size: .74rem; font-weight: 800; letter-spacing: .1em; padding: 4px 10px; margin-top: 6px; border-radius: 8px; background: #0c4a6e; color: #e0f2fe; }
+  .icrt-sec.k1 { background: #0369a1; } .icrt-sec.k2 { background: #7c2d12; } .icrt-sec.k3 { background: #166534; } .icrt-sec.k4 { background: #6d28d9; }
+  .icrt-s { display: flex; gap: 8px; align-items: flex-start; text-align: left; font: inherit; font-size: .98rem; line-height: 1.45; padding: 6px 10px; border-radius: 10px; border: 0; background: transparent; color: inherit; cursor: pointer; transition: background .15s; }
   .icrt-s:hover { background: rgba(14,165,233,.15); }
-  .icrt-s i { font-style: normal; font-size: .72rem; min-width: 22px; height: 22px; border-radius: 11px; background: #0ea5e9; color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
-  .icrt-s.on { background: #fde68a; color: #1f2937; font-weight: 700; }
+  .icrt-s i { font-style: normal; font-size: .7rem; min-width: 34px; padding: 2px 0; border-radius: 6px; background: rgba(14,165,233,.35); text-align: center; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .icrt-s.k2 span, .icrt-s.k0 span, .icrt-s.k5 span { opacity: .78; }
+  .icrt-s.on { background: #fde68a; color: #1f2937; font-weight: 700; } .icrt-s.on span { opacity: 1; }
   .icrt-zh { margin: 8px 0; } .icrt-zh p { line-height: 1.7; margin: 6px 0; }
   .icrt-vocab { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
   .icrt-vocab button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(14,165,233,.6); background: rgba(14,165,233,.12); color: inherit; cursor: pointer; }
@@ -2104,36 +2107,21 @@ function tangQuestions() {
   return out;
 }
 // ════════ 🎧 英聽訓練島：ICRT News for Kids ════════
-// 音檔、逐句時間（tsv）、中文翻譯＋隨堂測驗（txt）都放在老師的雲端硬碟「icrt-output」資料夾，
-// Apps Script 整理成索引；音檔只給登入的學生播放，不會公開放在網站上。老師丟新的一天進資料夾，島上就多一關。
+// 音檔、字幕（tsv：片頭、英文新聞、中文講解、單字解說、測驗、片尾都照原檔順序）、中文翻譯（txt）都放在老師的雲端硬碟「icrt-output」，
+// Apps Script 整理成索引；音檔只給登入的學生播放，不公開放在網站上。老師丟新的一天進資料夾，島上就多一關。
 const ICRT_SUBJ = "英聽";
+const ICRT_SEC = ["片頭", "英文新聞", "中文講解", "單字解說", "測驗", "片尾", "其他"];
 let ICRT = { eps: [], at: 0 }, ICRT_SIG = "";
 function icrtUnitName(e) { const [, m, d] = e.d.split("-"); return `${Number(m)}月：${m}${d} ${e.t}`; }
 function icrtEp(u) { const name = typeof u === "string" ? u : u.unit; return ICRT.eps.find(e => icrtUnitName(e) === name); }
 function icrtByDay(d) { return ICRT.eps.find(e => e.d === d); }
 function icrtClip(e, s, t) { return e.a ? `icrt:${e.a}#${s},${t}` : ""; }
-/** 每一天產生：隨堂測驗 3 題（聽完整段新聞作答）＋今日單字聽力＋句子聽力 3 題 */
+/** 題目只用節目最後的原版測驗（英文題目＋A/B/C），每題都可以聽原音 */
 function icrtQuestions() {
-  const out = [], allZh = [...new Set(ICRT.eps.flatMap(e => (e.v || []).map(v => v[1])))];
-  ICRT.eps.forEach(e => {
-    const unit = icrtUnitName(e), S = e.s || [], key = e.d, rnd = seeded("icrt" + key);
-    const pick = (arr, n) => arr.map(x => [rnd(), x]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
-    const full = S.length ? (icrtClip(e, S[0][0], S[S.length - 1][1]) || "聽：" + S.map(z => z[2]).join(" ")) : "";
-    (e.q || []).forEach((x, i) => out.push({ id: `icrt-${key}-q${i + 1}`, subject: ICRT_SUBJ, unit, type: "新聞聽力", q: x.q, opts: x.o.slice(), ans: x.a,
-      exp: `答案：${x.o[x.a]}${e.zt ? `（新聞：${e.zt}）` : ""}`, diagram: full, src: "icrt" }));
-    (e.v || []).forEach(([en, zh], i) => {
-      const others = pick(allZh.filter(z => z !== zh), 2);
-      if (others.length === 2) out.push({ id: `icrt-${key}-v${i + 1}`, subject: ICRT_SUBJ, unit, type: "單字聽力", q: "🎧 聽一聽，這個英文單字是什麼意思？",
-        opts: [zh, ...others], ans: 0, exp: `${en}＝${zh}`, diagram: "聽：" + en, src: "icrt" });
-    });
-    const cand = S.map((z, i) => ({ z, i })).filter(o => o.z[2].split(/\s+/).length >= 4);
-    const picks = cand.length <= 3 ? cand : [cand[0], cand[Math.floor(cand.length / 2)], cand[cand.length - 1]];
-    picks.forEach(o => {
-      const others = pick(cand.filter(c => c.i !== o.i), 2).map(c => c.z[2]);
-      if (others.length === 2) out.push({ id: `icrt-${key}-s${o.i + 1}`, subject: ICRT_SUBJ, unit, type: "句子聽力", q: "🎧 聽一句新聞，選出你聽到的句子",
-        opts: [o.z[2], ...others], ans: 0, exp: `新聞第 ${o.i + 1} 句：${o.z[2]}`, diagram: icrtClip(e, o.z[0], o.z[1]) || "聽：" + o.z[2], src: "icrt" });
-    });
-  });
+  const out = [];
+  ICRT.eps.forEach(e => (e.qz || []).forEach((x, i) => out.push({
+    id: `icrt-${e.d}-q${i + 1}`, subject: ICRT_SUBJ, unit: icrtUnitName(e), type: "新聞測驗", q: x.q, opts: x.o.slice(), ans: x.a,
+    exp: `Answer: ${"ABCD"[x.a]}. ${x.o[x.a]}`, diagram: icrtClip(e, x.s, x.e) || "聽：" + x.q, src: "icrt" })));
   return out;
 }
 function icrtUnitMeta(u) {
@@ -2144,17 +2132,17 @@ function icrtUnitMeta(u) {
 /** 讀索引：先用這台裝置存的舊索引，背景再向雲端要新的 */
 async function icrtLoad(force) {
   if (DEMO) { ICRT = { eps: window.ICRT_DEMO || [], at: 1 }; return ICRT; }
-  if (!ICRT.eps.length) { const c = load("508_ICRT_V1", null); if (c && Array.isArray(c.eps)) ICRT = c; }
+  if (!ICRT.eps.length) { const c = load("508_ICRT_V2", null); if (c && Array.isArray(c.eps)) ICRT = c; }
   try {
     const r = await api("icrt", { op: "index", force: !!force });
-    if (r && Array.isArray(r.eps)) { ICRT = { eps: r.eps, at: Date.now() }; store("508_ICRT_V1", ICRT); }
+    if (r && Array.isArray(r.eps)) { ICRT = { eps: r.eps.filter(e => Array.isArray(e.r)), at: Date.now() }; store("508_ICRT_V2", ICRT); }
   } catch (e) {
     console.warn("英聽島索引", e);
     if (force || (session && session.user.role === "teacher")) toast("🎧 英聽島還沒出現：" + (/未知的動作/.test(e.message) ? "Apps Script 還沒換成新版（要貼上新程式並重新部署）" : e.message), 8000);
   }
   return ICRT;
 }
-function icrtSig() { return ICRT.eps.map(e => e.d + (e.a ? "a" : "") + (e.q || []).length + (e.s || []).length).join(","); }
+function icrtSig() { return ICRT.eps.map(e => e.d + (e.a ? "a" : "") + (e.qz || []).length + (e.r || []).length).join(","); }
 /** 背景拿到新索引後：換掉題庫裡的英聽題、重畫地圖 */
 function icrtApply() {
   const sig = icrtSig(); if (sig === ICRT_SIG) return;
@@ -2164,7 +2152,7 @@ function icrtApply() {
   try { if (view.level === "world" && !document.querySelector(".modal-overlay.open")) renderAll(); } catch (e) {}
 }
 async function icrtRefresh() {
-  toast("🔄 正在重新整理英聽資料夾（第一次可能要半分鐘）…", 6000);
+  toast("🔄 正在重新整理英聽資料夾（大約要兩、三分鐘）…", 8000);
   await icrtLoad(true); ICRT_SIG = ""; icrtApply();
   toast(`✅ 英聽島目前有 ${ICRT.eps.length} 天的新聞`, 4000);
 }
@@ -2185,20 +2173,27 @@ function icrtUrl(id) {
   return p;
 }
 let ICRT_PLAY = null;
+/** 播放一段（t＝0 表示播到最後）；播放中每一格畫面回報時間，字幕才跟得準 */
 async function icrtPlay(id, s, t, slow, onTime) {
   stopSpeak();
   const me = ICRT_PLAY = {};
-  const p = icrtUrl(id), wasReady = !!p.ready;
-  if (!wasReady) toast("⏳ 正在下載新聞音檔，請稍等…", 3000);
+  const p = icrtUrl(id);
+  if (!p.ready) toast("⏳ 正在下載新聞音檔，請稍等…", 3000);
   let url;
   try { url = await p; } catch (err) { toast("🔇 音檔下載失敗：" + err.message, 4500); return; }
   if (ICRT_PLAY !== me) return;
   const a = new Audio(url);
   AUDIO_NOW = a; a.playbackRate = slow ? 0.75 : 1;
   if ("preservesPitch" in a) a.preservesPitch = true;
-  const done = () => { if (onTime) onTime(-1); };
-  a.addEventListener("timeupdate", () => { if (t && a.currentTime >= t) { a.pause(); done(); } else if (onTime) onTime(a.currentTime); });
-  a.addEventListener("ended", done);
+  me.audio = a;
+  const tick = () => {
+    if (ICRT_PLAY !== me || AUDIO_NOW !== a) return;
+    if (t && a.currentTime >= t) { a.pause(); if (onTime) onTime(-1); return; }
+    if (onTime) onTime(a.currentTime);
+    if (!a.paused && !a.ended) requestAnimationFrame(tick);
+  };
+  a.addEventListener("playing", () => requestAnimationFrame(tick));
+  a.addEventListener("ended", () => { if (onTime) onTime(-1); });
   const go = () => {
     try { a.currentTime = s || 0; } catch (e) {}
     const pr = a.play();
@@ -2206,63 +2201,82 @@ async function icrtPlay(id, s, t, slow, onTime) {
   };
   if (a.readyState >= 1) go(); else a.addEventListener("loadedmetadata", go, { once: true });
 }
+let ICRT_ON = -1;
 function icrtMark(i) {
+  if (i === ICRT_ON) return;
+  ICRT_ON = i;
   document.querySelectorAll(".icrt-s.on").forEach(x => x.classList.remove("on"));
   const el = i >= 0 && document.getElementById("icrt-s-" + i);
-  if (el) { el.classList.add("on"); try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
+  if (el) {
+    el.classList.add("on");
+    const box = el.parentElement, top = el.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3), behavior: "smooth" });
+  }
 }
-function icrtSentAt(e, time) { return time < 0 ? -1 : (e.s || []).findIndex(z => time >= z[0] - 0.05 && time < z[1] + 0.3); }
-function icrtPlayAll(d, slow) {
-  const e = icrtByDay(d); if (!e || !e.s.length) return;
-  if (!e.a) return speakList(e.s.map(z => z[2]), slow, icrtMark);
-  icrtPlay(e.a, e.s[0][0], e.s[e.s.length - 1][1], slow, time => icrtMark(icrtSentAt(e, time)));
+/** 現在念到哪一句：最後一句「已經開始」的字幕（兩句中間的空檔也停在上一句） */
+function icrtRowAt(e, time) {
+  if (time < 0) return -1;
+  const R = e.r || []; let k = -1;
+  for (let i = 0; i < R.length; i++) { if (R[i][0] <= time + 0.08) k = i; else break; }
+  return k >= 0 && time > R[k][1] + 2.5 ? -1 : k;
 }
-function icrtPlaySent(d, i) {
-  const e = icrtByDay(d), z = e && e.s[i]; if (!z) return;
-  const slow = !!document.querySelector("#icrt-slow:checked");
-  if (!e.a) { speakList([z[2]], slow, k => icrtMark(k < 0 ? -1 : i)); return; }
-  icrtMark(i); icrtPlay(e.a, Math.max(0, z[0] - 0.15), z[1] + 0.25, slow, time => { if (time < 0) icrtMark(-1); });
+function icrtFrom(d, i, slow) {
+  const e = icrtByDay(d), R = (e && e.r) || []; if (!e) return;
+  if (slow === undefined) slow = !!document.querySelector("#icrt-slow:checked");
+  ICRT_ON = -2;
+  if (!e.a) {   // 沒有原音（示範模式）：用電腦朗讀英文字幕
+    const idx = R.map((r, k) => k).filter(k => k >= i && R[k][3] !== 2 && !/[㐀-鿿]/.test(R[k][2]));
+    return speakList(idx.map(k => R[k][2]), slow, j => icrtMark(j < 0 ? -1 : idx[j]));
+  }
+  icrtPlay(e.a, i > 0 ? Math.max(0, R[i][0] - 0.1) : 0, 0, slow, time => icrtMark(icrtRowAt(e, time)));
 }
-function icrtPlayShow(d) {   // 完整節目：片頭、中文講解、測驗都有
-  const e = icrtByDay(d); if (e && e.a) icrtPlay(e.a, 0, 0, false, time => icrtMark(icrtSentAt(e, time)));
+function icrtPause() {
+  const a = AUDIO_NOW;
+  if (a && ICRT_PLAY && ICRT_PLAY.audio === a) { if (a.paused) a.play(); else a.pause(); }
+  else if ("speechSynthesis" in window && speechSynthesis.speaking) { if (speechSynthesis.paused) speechSynthesis.resume(); else speechSynthesis.pause(); }
 }
-// ── 單元頁：播放器、逐句英文（點一句只聽那一句）、中文翻譯、今日單字 ──
+const icrtTime = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+// ── 單元頁：照原檔的順序列出整集字幕（片頭→英文新聞→中文講解→單字解說→測驗→片尾），點一句就從那裡開始播 ──
 function icrtUnitHtml(unit) {
   const e = icrtEp(unit); if (!e) return "";
   if (e.a && !DEMO) icrtUrl(e.a).catch(() => {});   // 打開就先在背景下載音檔
-  const d = escapeHtml(JSON.stringify(e.d));
+  ICRT_ON = -1;
+  const d = escapeHtml(JSON.stringify(e.d)), R = e.r || [];
+  let last = -1;
+  const rows = R.map((r, i) => {
+    const head = r[3] !== last ? `<div class="icrt-sec k${r[3]}">${ICRT_SEC[r[3]] || ""}</div>` : "";
+    last = r[3];
+    return `${head}<button class="icrt-s k${r[3]}" id="icrt-s-${i}" onclick="icrtFrom(${d}, ${i})"><i>${icrtTime(r[0])}</i><span>${escapeHtml(r[2])}</span></button>`;
+  }).join("");
   return `<div class="icrt-box">
     <div class="icrt-ctl">
-      <button class="btn-primary" onclick="icrtPlayAll(${d}, false)">▶ 聽新聞</button>
-      <button class="btn-ghost" onclick="icrtPlayAll(${d}, true)">🐢 慢速</button>
+      <button class="btn-primary" onclick="icrtFrom(${d}, 0, false)">▶ 從頭播放</button>
+      <button class="btn-ghost" onclick="icrtFrom(${d}, 0, true)">🐢 慢速</button>
+      <button class="btn-ghost" onclick="icrtPause()">⏯ 暫停／繼續</button>
       <button class="btn-ghost" onclick="stopSpeak(); ICRT_PLAY = null; icrtMark(-1)">⏹ 停止</button>
-      ${e.a ? `<button class="btn-ghost" onclick="icrtPlayShow(${d})">📻 完整節目</button>` : ""}
-      <label class="icrt-slow"><input type="checkbox" id="icrt-slow"> 點句子時慢速</label>
+      <label class="icrt-slow"><input type="checkbox" id="icrt-slow"> 點字幕時慢速</label>
     </div>
-    <div class="icrt-sents">${e.s.map((z, i) => `<button class="icrt-s" id="icrt-s-${i}" onclick="icrtPlaySent(${d}, ${i})"><i>${i + 1}</i><span>${escapeHtml(z[2])}</span></button>`).join("") || `<p class="empty-note">這一天沒有逐句稿，可以按「聽新聞」。</p>`}</div>
+    <div class="icrt-sents">${rows || `<p class="empty-note">這一天沒有字幕檔，可以直接按「從頭播放」。</p>`}</div>
     ${e.zh ? `<details class="ug icrt-zh"><summary><span>🀄 中文翻譯（先自己聽聽看，再打開對照）</span></summary><p>${escapeHtml(e.zh)}</p></details>` : ""}
-    ${(e.v || []).length ? `<div class="icrt-vocab"><b>📒 今日單字</b>${e.v.map(([en, zh]) => `<button onclick="speakText(${escapeHtml(JSON.stringify(en))}, false)">🔊 ${escapeHtml(en)}<small>${escapeHtml(zh)}</small></button>`).join("")}</div>` : ""}
-    <p class="icrt-tip">💡 先聽一遍新聞（點句子可以只聽那一句、慢慢聽），聽懂了再按下面的「開始闖關」。${e.a ? "" : "（這一天還沒有原音，先用電腦朗讀）"}</p>
+    <p class="icrt-tip">💡 點任何一句字幕，就從那一句開始播。聽完整集，再按下面的「開始闖關」做節目最後的測驗。${e.a ? "" : "（這一天還沒有原音，先用電腦朗讀）"}</p>
     ${session.user.role === "teacher" ? `<button class="btn-ghost" style="width:100%" onclick="icrtRefresh()">🔄 雲端資料夾加了新的一天？按這裡重新整理英聽島</button>` : ""}
   </div>`;
 }
-// 示範模式用的兩天英聽資料（正式版從老師的雲端硬碟讀）
+// 示範模式用的一天英聽資料（正式版從老師的雲端硬碟讀）
 window.ICRT_DEMO = [
-  { d: "2026-09-01", t: "Scientists Find a Surprise in Very Cold Water", zt: "科學家在極冷的水中發現了驚喜", a: "", s: [],
-    zh: "世界上最大的公園位於格陵蘭島。科學家將一個小型機器人放入水中深處。機器人有燈和相機。相機讓科學家們大吃一驚：這是一隻非常小的魷魚。",
-    v: [["biggest", "最大的"], ["animal", "動物"], ["small", "小的"], ["surprise", "驚訝"]],
-    q: [{ q: "世界上最大的公園在哪裡？", o: ["冰島", "格陵蘭", "台灣"], a: 1 }, { q: "機器人有什麼？", o: ["長長的身體和十隻手臂", "燈和相機", "三面高牆"], a: 1 },
-      { q: "科學家在極冷的海水深處發現了什麼？", o: ["一隻小魷魚", "橘色蠟筆", "許多動物"], a: 0 }] },
   { d: "2026-11-26", t: "App Helps People Help Trees in Germany", zt: "應用程式幫助人們照顧德國的樹", a: "",
-    s: [[20.49, 23.35, "Trees are good for the environment."], [23.75, 26.14, "They help make cities cooler."], [26.57, 28.76, "They help clean the air."],
-      [29.06, 32.44, "But they need water to stay healthy."], [34.12, 39.86, "A city in Germany has more than 900,000 trees!"], [44.65, 46.71, "So it made an app."],
-      [47.14, 49.4, "It shows a map of the city."], [49.7, 52.38, "All of the trees are on the map."], [68.87, 71.96, "Each tree is a small circle."],
-      [73.1, 77.98, "A red or orange circle means it needs water."], [78.6, 82.36, "The app shows how much water it needs."],
-      [94.12, 97.3, "They give the tree water and tell the app."], [148.55, 153.46, "This app makes helping the environment fun and easy."]],
-    zh: "樹木對城市有很多功能。德國一座城市種了 90 多萬棵樹，為了便於管理，有個團隊做了一個電子地圖的應用程式。地圖用不同顏色的小圈圈表示每一棵樹，告訴人哪些需要澆水。",
+    r: [[1.77, 2.55, "What?", 0], [4.04, 10.97, "It's time for News for Kids 真的假的", 0], [20.49, 23.35, "Trees are good for the environment.", 1],
+      [23.75, 26.14, "They help make cities cooler.", 1], [26.57, 28.76, "They help clean the air.", 1], [29.06, 32.44, "But they need water to stay healthy.", 1],
+      [34.12, 39.86, "A city in Germany has more than 900,000 trees!", 1], [52.68, 56.89, "樹木對城市來說 有多種功能", 2],
+      [68.87, 71.96, "Each tree is a small circle.", 1], [73.1, 77.98, "A red or orange circle means it needs water.", 1],
+      [154.63, 160.5, "Vocabulary 有人發明顯示樹木狀況的地圖 好聰明的主意", 3], [160.87, 162.42, "City 城市", 3],
+      [238.63, 239.99, "It's quiz time!", 4], [241.51, 244.47, "How many trees does the city in Germany have?", 4], [244.84, 252.38, "A. 9000 B. 90000 C. 900000", 4],
+      [281.77, 285.72, "The answers are all available on the ICRT website and app.", 5]],
+    zh: "樹木對城市有很多功能。德國一座城市種了 90 多萬棵樹，為了便於管理，有個團隊做了一個電子地圖的應用程式。",
     v: [["city", "城市"], ["kind", "種類"], ["where", "哪裡"], ["map", "地圖"]],
-    q: [{ q: "這座德國城市有多少棵樹？", o: ["9,000 棵", "90,000 棵", "900,000 棵"], a: 2 }, { q: "什麼顏色的圈圈表示樹需要澆水？", o: ["綠色和藍色", "紅色和橘色", "粉紅色和咖啡色"], a: 1 },
-      { q: "這個 App 會顯示每棵樹的什麼？", o: ["幾歲了", "多高", "多健康"], a: 0 }] }
+    qz: [{ q: "How many trees does the city in Germany have?", o: ["9000", "90000", "900000"], a: 2, s: 240.2, e: 252.38 },
+      { q: "What circle colors show a tree needs water?", o: ["Green and Blue", "Red and Orange", "Pink and Brown"], a: 1, s: 254.22, e: 266.55 },
+      { q: "What does the app show for each tree?", o: ["How old it is.", "How tall it is.", "How healthy it is."], a: 0, s: 268.49, e: 280.76 }] }
 ];
 function tangUnitPoems(unit) { const T = tangData(); return T ? T.poems.filter(p => tangStationUnit(p.n) === unit.unit) : []; }
 
@@ -6564,6 +6578,7 @@ function challengeState(u) {
 }
 /** 挑戰考出題：一半是做過的題目（優先挑以前錯過的），一半由系統出題；系統出不了題的島，就從島上題目重新抽 */
 function buildChallenge(unit) {
+  if (unit.subject === ICRT_SUBJ) return unit.questions.map(q => prepareQuestion(q));
   if (unit.subject === "單字王" && vocabWords(unit).length) return shuffle(vocabWords(unit).map(w => dictQuestion(unit, w)));   // 單字王：聽寫通關考
   const picked = [], used = new Set(), half = Math.ceil(CHALLENGE.size / 2);
   const take = (qs, n) => qs.forEach(q => { if (picked.length < n && q && !used.has(q.id)) { used.add(q.id); picked.push(prepareQuestion(q)); } });
@@ -7310,7 +7325,8 @@ function radText(r) { return RAD_LABEL[r] || `${r}部`; }
 function prepareQuestion(q, extra = {}) {
   const plain = q.opts.map(stripNum);
   const keepOrder = /[①②③④]/.test(q.exp || "") || plain.length === 2   // 是非題固定「對／錯」順序
-    || plain.every(o => /^\(?[A-D]\)?$/.test(o));   // 選項是圖上的 (A)(B)(C) 代號時不洗牌
+    || plain.every(o => /^\(?[A-D]\)?$/.test(o))   // 選項是圖上的 (A)(B)(C) 代號時不洗牌
+    || q.src === "icrt";   // 英聽島：①②③ 就是節目裡念的 A、B、C
   const idx = plain.map((_, i) => i);
   const order = keepOrder ? idx : shuffle(idx);
   return Object.assign({}, q, extra, { opts: order.map((oi, i) => CIRCLED[i] + plain[oi]), ans: order.indexOf(q.ans) });
@@ -7323,6 +7339,7 @@ function pickLeastSeen(list, n, used) {
 }
 
 function buildSession(unit) {
+  if (unit.subject === ICRT_SUBJ) return unit.questions.map(q => prepareQuestion(q));   // 英聽島：只考這一集節目最後的測驗，照順序
   const s = WORLD.find(x => x.key === unit.subject);
   const picked = [], used = new Set();
   const take = (qs, extra = {}) => qs.forEach(q => { if (picked.length < SESSION_SIZE && !used.has(q.id)) { used.add(q.id); picked.push(prepareQuestion(q, extra)); } });
