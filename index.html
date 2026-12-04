@@ -2148,7 +2148,10 @@ async function icrtLoad(force) {
   try {
     const r = await api("icrt", { op: "index", force: !!force });
     if (r && Array.isArray(r.eps)) { ICRT = { eps: r.eps, at: Date.now() }; store("508_ICRT_V1", ICRT); }
-  } catch (e) { console.warn("英聽島索引", e); if (force) toast("⚠️ 英聽資料夾讀取失敗：" + e.message, 5000); }
+  } catch (e) {
+    console.warn("英聽島索引", e);
+    if (force || (session && session.user.role === "teacher")) toast("🎧 英聽島還沒出現：" + (/未知的動作/.test(e.message) ? "Apps Script 還沒換成新版（要貼上新程式並重新部署）" : e.message), 8000);
+  }
   return ICRT;
 }
 function icrtSig() { return ICRT.eps.map(e => e.d + (e.a ? "a" : "") + (e.q || []).length + (e.s || []).length).join(","); }
