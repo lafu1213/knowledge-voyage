@@ -991,7 +991,9 @@
   .icrt-s i { font-style: normal; font-size: .7rem; min-width: 34px; padding: 2px 0; border-radius: 6px; background: rgba(14,165,233,.35); text-align: center; margin-top: 2px; font-variant-numeric: tabular-nums; }
   .icrt-s.k2 span, .icrt-s.k0 span, .icrt-s.k5 span { opacity: .78; }
   .icrt-s.on { background: #fde68a; color: #1f2937; font-weight: 700; } .icrt-s.on span { opacity: 1; }
-  .icrt-zh { margin: 8px 0; } .icrt-zh p { line-height: 1.7; margin: 6px 0; }
+  .icrt-zh { margin: 8px 0; } .icrt-zh p { line-height: 1.7; margin: 4px 0; }
+  .icrt-zp { padding: 8px 10px; margin: 6px 0; border-left: 3px solid #0ea5e9; background: rgba(14,165,233,.06); border-radius: 8px; }
+  .icrt-zp p.en { opacity: .75; font-size: .92rem; }
   .icrt-vocab { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
   .icrt-vocab button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(14,165,233,.6); background: rgba(14,165,233,.12); color: inherit; cursor: pointer; }
   .icrt-vocab button small { margin-left: 6px; opacity: .8; }
@@ -2110,7 +2112,7 @@ function tangQuestions() {
 // 音檔、字幕（tsv：片頭、英文新聞、中文講解、單字解說、測驗、片尾都照原檔順序）、中文翻譯（txt）都放在老師的雲端硬碟「icrt-output」，
 // Apps Script 整理成索引；音檔只給登入的學生播放，不公開放在網站上。老師丟新的一天進資料夾，島上就多一關。
 const ICRT_SUBJ = "英聽";
-const ICRT_SEC = ["片頭", "英文新聞", "中文講解", "單字解說", "測驗", "片尾", "其他"];
+const ICRT_SEC = ["片頭", "故事 Story", "中文摘要", "單字解說 Vocabulary", "測驗 Quiz", "片尾", "其他"];
 let ICRT = { eps: [], at: 0 }, ICRT_SIG = "";
 function icrtUnitName(e) { const [, m, d] = e.d.split("-"); return `${Number(m)}月：${m}${d} ${e.t}`; }
 function icrtEp(u) { const name = typeof u === "string" ? u : u.unit; return ICRT.eps.find(e => icrtUnitName(e) === name); }
@@ -2132,10 +2134,10 @@ function icrtUnitMeta(u) {
 /** 讀索引：先用這台裝置存的舊索引，背景再向雲端要新的 */
 async function icrtLoad(force) {
   if (DEMO) { ICRT = { eps: window.ICRT_DEMO || [], at: 1 }; return ICRT; }
-  if (!ICRT.eps.length) { const c = load("508_ICRT_V2", null); if (c && Array.isArray(c.eps)) ICRT = c; }
+  if (!ICRT.eps.length) { const c = load("508_ICRT_V3", null); if (c && Array.isArray(c.eps)) ICRT = c; }
   try {
     const r = await api("icrt", { op: "index", force: !!force });
-    if (r && Array.isArray(r.eps)) { ICRT = { eps: r.eps.filter(e => Array.isArray(e.r)), at: Date.now() }; store("508_ICRT_V2", ICRT); }
+    if (r && Array.isArray(r.eps)) { ICRT = { eps: r.eps.filter(e => Array.isArray(e.r)), at: Date.now() }; store("508_ICRT_V3", ICRT); }
   } catch (e) {
     console.warn("英聽島索引", e);
     if (force || (session && session.user.role === "teacher")) toast("🎧 英聽島還沒出現：" + (/未知的動作/.test(e.message) ? "Apps Script 還沒換成新版（要貼上新程式並重新部署）" : e.message), 8000);
@@ -2257,10 +2259,20 @@ function icrtUnitHtml(unit) {
       <label class="icrt-slow"><input type="checkbox" id="icrt-slow"> 點字幕時慢速</label>
     </div>
     <div class="icrt-sents">${rows || `<p class="empty-note">這一天沒有字幕檔，可以直接按「從頭播放」。</p>`}</div>
-    ${e.zh ? `<details class="ug icrt-zh"><summary><span>🀄 中文翻譯（先自己聽聽看，再打開對照）</span></summary><p>${escapeHtml(e.zh)}</p></details>` : ""}
+    ${icrtZhHtml(e)}
     <p class="icrt-tip">💡 點任何一句字幕，就從那一句開始播。聽完整集，再按下面的「開始闖關」做節目最後的測驗。${e.a ? "" : "（這一天還沒有原音，先用電腦朗讀）"}</p>
     ${session.user.role === "teacher" ? `<button class="btn-ghost" style="width:100%" onclick="icrtRefresh()">🔄 雲端資料夾加了新的一天？按這裡重新整理英聽島</button>` : ""}
   </div>`;
+}
+/** 中文翻譯：收起來，想看再點開（故事每一段英文＋中文、單字解說） */
+function icrtZhHtml(e) {
+  const zp = e.zp || [], zv = e.zv || [];
+  if (!zp.length && !zv.length && !e.zh) return "";
+  return `<details class="ug icrt-zh"><summary><span>🀄 中文翻譯（想看再點開）</span></summary>
+    ${zp.map(p => `<div class="icrt-zp">${p.en ? `<p class="en">${escapeHtml(p.en)}</p>` : ""}${p.zh ? `<p>${escapeHtml(p.zh)}</p>` : ""}</div>`).join("")}
+    ${zv.length ? `<div class="icrt-zp"><b>📒 單字解說</b>${zv.map(l => `<p>${escapeHtml(l)}</p>`).join("")}</div>` : ""}
+    ${!zp.length && e.zh ? `<p>${escapeHtml(e.zh)}</p>` : ""}
+  </details>`;
 }
 // 示範模式用的一天英聽資料（正式版從老師的雲端硬碟讀）
 window.ICRT_DEMO = [
@@ -2272,7 +2284,9 @@ window.ICRT_DEMO = [
       [154.63, 160.5, "Vocabulary 有人發明顯示樹木狀況的地圖 好聰明的主意", 3], [160.87, 162.42, "City 城市", 3],
       [238.63, 239.99, "It's quiz time!", 4], [241.51, 244.47, "How many trees does the city in Germany have?", 4], [244.84, 252.38, "A. 9000 B. 90000 C. 900000", 4],
       [281.77, 285.72, "The answers are all available on the ICRT website and app.", 5]],
-    zh: "樹木對城市有很多功能。德國一座城市種了 90 多萬棵樹，為了便於管理，有個團隊做了一個電子地圖的應用程式。",
+    zp: [{ en: "Trees are good for the environment. They help make cities cooler. They help clean the air. But they need water to stay healthy.", zh: "樹木對環境有好處。它們有助於讓城市變得更涼爽。它們有助於清潔空氣。但它們需要水來保持健康。" },
+      { en: "This app makes helping the environment fun and easy!", zh: "這個應用程式讓保護環境變得有趣又輕鬆！" }],
+    zv: ["有人發明顯示樹木狀況的地圖，好聰明的主意！", "1. city 城市。", "I love trees that change color with the seasons. 我喜歡隨季節變顏色的樹。"],
     v: [["city", "城市"], ["kind", "種類"], ["where", "哪裡"], ["map", "地圖"]],
     qz: [{ q: "How many trees does the city in Germany have?", o: ["9000", "90000", "900000"], a: 2, s: 240.2, e: 252.38 },
       { q: "What circle colors show a tree needs water?", o: ["Green and Blue", "Red and Orange", "Pink and Brown"], a: 1, s: 254.22, e: 266.55 },
