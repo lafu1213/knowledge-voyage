@@ -2251,10 +2251,14 @@ function icrtUnitHtml(unit) {
   ICRT_ON = -1;
   const d = escapeHtml(JSON.stringify(e.d)), R = e.r || [];
   let last = -1;
+  // 字幕只放英文：中文摘要整段不顯示，單字解說裡的中文也拿掉（中文翻譯在下面，想看再點開）
+  const enOnly = x => String(x).replace(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]+/g, " ").replace(/\s+([,.!?])/g, "$1").replace(/([,.!?;:])[\s,.!?;:]*[,.!?;:]/g, "$1").replace(/\s+/g, " ").replace(/^[\s,.;:!?]+/, "").trim();
   const rows = R.map((r, i) => {
+    const txt = r[3] === 2 || r[3] === 0 || r[3] === 5 ? "" : enOnly(r[2]);
+    if (!/[A-Za-z]/.test(txt)) return "";
     const head = r[3] !== last ? `<div class="icrt-sec k${r[3]}">${ICRT_SEC[r[3]] || ""}</div>` : "";
     last = r[3];
-    return `${head}<button class="icrt-s k${r[3]}" id="icrt-s-${i}" onclick="icrtFrom(${d}, ${i})"><span>${escapeHtml(r[2])}</span></button>`;
+    return `${head}<button class="icrt-s k${r[3]}" id="icrt-s-${i}" onclick="icrtFrom(${d}, ${i})"><span>${escapeHtml(txt)}</span></button>`;
   }).join("");
   const title = e.tt && e.ct ? `<div class="icrt-sec k0">標題</div><button class="icrt-s k0" id="icrt-s-t" onclick="icrtFrom(${d}, -1)"><span>${escapeHtml(e.tt)}</span></button>` : "";
   return `<div class="icrt-box">
