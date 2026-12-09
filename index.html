@@ -1898,7 +1898,7 @@ let walking = false;
 // ---- 題目附圖：「圖解」欄位填圖片網址（Google 雲端分享連結或任何 https 圖片）就會顯示 ----
 function diagramParts(q) { return String((q && (q.image || q.diagram)) || "").split(/[｜\n]/).map(x => x.trim()).filter(Boolean); }
 /** 圖解欄裡的音檔（英聽原音，例如 …/audio/eng/e3_01_1.mp3） */
-function isAudioUrl(x) { return /^https?:\/\/.+\.(mp3|m4a|wav|ogg)(\?.*)?$/i.test(x) || /^icrt:[\w-]+#[\d.]+,[\d.]+$/.test(x); }
+function isAudioUrl(x) { return /^https?:\/\/.+\.(mp3|m4a|wav|ogg)(\?.*)?$/i.test(x) || /^icrt:[\w-]+#[\d.]+,[\d.]+(,[\d.]+)?$/.test(x); }
 function questionAudio(q) { return diagramParts(q).find(isAudioUrl) || ""; }
 function hasListen(q) { return !!(questionSpeech(q) || questionAudio(q)); }
 function questionSpeech(q) {
@@ -2112,12 +2112,14 @@ function tangQuestions() {
 // 音檔、字幕（tsv：片頭、英文新聞、中文講解、單字解說、測驗、片尾都照原檔順序）、中文翻譯（txt）都放在老師的雲端硬碟「icrt-output」，
 // Apps Script 整理成索引；音檔只給登入的學生播放，不公開放在網站上。老師丟新的一天進資料夾，島上就多一關。
 const ICRT_SUBJ = "英聽";
-const ICRT_SEC = ["片頭", "故事 Story", "中文摘要", "單字解說 Vocabulary", "測驗 Quiz", "片尾", "其他"];
+const ICRT_SEC = ["標題", "故事 Story", "中文摘要", "單字解說 Vocabulary", "測驗 Quiz", "片尾", "其他"];
+// 聽力版音檔＝語音合成的標題＋保留的句子＋語音合成的答案；字幕時間從「保留的句子」算起，播放時加上標題長度
+const ICRT_ANS = 5.76;
 let ICRT = { eps: [], at: 0 }, ICRT_SIG = "";
 function icrtUnitName(e) { const [, m, d] = e.d.split("-"); return `${Number(m)}月：${m}${d} ${e.t}`; }
 function icrtEp(u) { const name = typeof u === "string" ? u : u.unit; return ICRT.eps.find(e => icrtUnitName(e) === name); }
 function icrtByDay(d) { return ICRT.eps.find(e => e.d === d); }
-function icrtClip(e, s, t) { return e.a ? `icrt:${e.a}#${s},${t}` : ""; }
+function icrtClip(e, s, t) { return e.a ? `icrt:${e.a}#${s},${t}` + (e.ct ? `,${e.ct}` : "") : ""; }
 /** 題目只用節目最後的原版測驗（英文題目＋A/B/C），每題都可以聽原音 */
 function icrtQuestions() {
   const out = [];
@@ -2134,10 +2136,10 @@ function icrtUnitMeta(u) {
 /** 讀索引：先用這台裝置存的舊索引，背景再向雲端要新的 */
 async function icrtLoad(force) {
   if (DEMO) { ICRT = { eps: window.ICRT_DEMO || [], at: 1 }; return ICRT; }
-  if (!ICRT.eps.length) { const c = load("508_ICRT_V3", null); if (c && Array.isArray(c.eps)) ICRT = c; }
+  if (!ICRT.eps.length) { const c = load("508_ICRT_V4", null); if (c && Array.isArray(c.eps)) ICRT = c; }
   try {
     const r = await api("icrt", { op: "index", force: !!force });
-    if (r && Array.isArray(r.eps)) { ICRT = { eps: r.eps.filter(e => Array.isArray(e.r)), at: Date.now() }; store("508_ICRT_V3", ICRT); }
+    if (r && Array.isArray(r.eps)) { ICRT = { eps: r.eps.filter(e => Array.isArray(e.r)), at: Date.now() }; store("508_ICRT_V4", ICRT); }
   } catch (e) {
     console.warn("英聽島索引", e);
     if (force || (session && session.user.role === "teacher")) toast("🎧 英聽島還沒出現：" + (/未知的動作/.test(e.message) ? "Apps Script 還沒換成新版（要貼上新程式並重新部署）" : e.message), 8000);
@@ -2175,8 +2177,9 @@ function icrtUrl(id) {
   return p;
 }
 let ICRT_PLAY = null;
-/** 播放一段（t＝0 表示播到最後）；播放中每一格畫面回報時間，字幕才跟得準 */
-async function icrtPlay(id, s, t, slow, onTime) {
+/** 播放一段（t＝0 表示播到最後；s＜0 表示從音檔最前面的標題開始）；播放中每一格畫面回報時間，字幕才跟得準
+ *  ct＝保留內容的長度：音檔總長 − ct − 答案長＝前面標題的長度，字幕時間都要加上它 */
+async function icrtPlay(id, s, t, slow, onTime, ct) {
   stopSpeak();
   const me = ICRT_PLAY = {};
   const p = icrtUrl(id);
@@ -2188,16 +2191,18 @@ async function icrtPlay(id, s, t, slow, onTime) {
   AUDIO_NOW = a; a.playbackRate = slow ? 0.75 : 1;
   if ("preservesPitch" in a) a.preservesPitch = true;
   me.audio = a;
+  let off = 0;
   const tick = () => {
     if (ICRT_PLAY !== me || AUDIO_NOW !== a) return;
-    if (t && a.currentTime >= t) { a.pause(); if (onTime) onTime(-1); return; }
-    if (onTime) onTime(a.currentTime);
+    if (t && a.currentTime >= t + off) { a.pause(); if (onTime) onTime(-1); return; }
+    if (onTime) onTime(a.currentTime - off);
     if (!a.paused && !a.ended) requestAnimationFrame(tick);
   };
   a.addEventListener("playing", () => requestAnimationFrame(tick));
   a.addEventListener("ended", () => { if (onTime) onTime(-1); });
   const go = () => {
-    try { a.currentTime = s || 0; } catch (e) {}
+    if (ct && isFinite(a.duration)) off = Math.max(0, a.duration - ct - ICRT_ANS);
+    try { a.currentTime = s < 0 ? 0 : (s || 0) + off; } catch (e) {}
     const pr = a.play();
     if (pr && pr.catch) pr.catch(err => { if (err && err.name === "NotAllowedError") toast("✅ 音檔下載好了，請再按一次播放", 3500); });
   };
@@ -2208,7 +2213,7 @@ function icrtMark(i) {
   if (i === ICRT_ON) return;
   ICRT_ON = i;
   document.querySelectorAll(".icrt-s.on").forEach(x => x.classList.remove("on"));
-  const el = i >= 0 && document.getElementById("icrt-s-" + i);
+  const el = (i === "t" || i >= 0) && document.getElementById("icrt-s-" + i);
   if (el) {
     el.classList.add("on");
     const box = el.parentElement, top = el.offsetTop - box.offsetTop;
@@ -2227,10 +2232,11 @@ function icrtFrom(d, i, slow) {
   if (slow === undefined) slow = !!document.querySelector("#icrt-slow:checked");
   ICRT_ON = -2;
   if (!e.a) {   // 沒有原音（示範模式）：用電腦朗讀英文字幕
-    const idx = R.map((r, k) => k).filter(k => k >= i && R[k][3] !== 2 && !/[㐀-鿿]/.test(R[k][2]));
+    const idx = R.map((r, k) => k).filter(k => k >= Math.max(0, i) && R[k][3] !== 2 && !/[㐀-鿿]/.test(R[k][2]));
     return speakList(idx.map(k => R[k][2]), slow, j => icrtMark(j < 0 ? -1 : idx[j]));
   }
-  icrtPlay(e.a, i > 0 ? Math.max(0, R[i][0] - 0.1) : 0, 0, slow, time => icrtMark(icrtRowAt(e, time)));
+  // i＜0：從音檔最前面（標題）開始；點某一句：從那一句開始
+  icrtPlay(e.a, i < 0 ? -1 : Math.max(0, R[i][0] - 0.1), 0, slow, time => icrtMark(time < 0 && time > -60 && e.tt ? "t" : icrtRowAt(e, time)), e.ct || 0);
 }
 function icrtPause() {
   const a = AUDIO_NOW;
@@ -2238,7 +2244,7 @@ function icrtPause() {
   else if ("speechSynthesis" in window && speechSynthesis.speaking) { if (speechSynthesis.paused) speechSynthesis.resume(); else speechSynthesis.pause(); }
 }
 const icrtTime = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
-// ── 單元頁：照原檔的順序列出整集字幕（片頭→英文新聞→中文講解→單字解說→測驗→片尾），點一句就從那裡開始播 ──
+// ── 單元頁：列出聽力版音檔裡的每一句（標題→英文新聞→單字解說→測驗），點一句就從那裡開始播 ──
 function icrtUnitHtml(unit) {
   const e = icrtEp(unit); if (!e) return "";
   if (e.a && !DEMO) icrtUrl(e.a).catch(() => {});   // 打開就先在背景下載音檔
@@ -2248,17 +2254,18 @@ function icrtUnitHtml(unit) {
   const rows = R.map((r, i) => {
     const head = r[3] !== last ? `<div class="icrt-sec k${r[3]}">${ICRT_SEC[r[3]] || ""}</div>` : "";
     last = r[3];
-    return `${head}<button class="icrt-s k${r[3]}" id="icrt-s-${i}" onclick="icrtFrom(${d}, ${i})"><i>${icrtTime(r[0])}</i><span>${escapeHtml(r[2])}</span></button>`;
+    return `${head}<button class="icrt-s k${r[3]}" id="icrt-s-${i}" onclick="icrtFrom(${d}, ${i})"><span>${escapeHtml(r[2])}</span></button>`;
   }).join("");
+  const title = e.tt && e.ct ? `<div class="icrt-sec k0">標題</div><button class="icrt-s k0" id="icrt-s-t" onclick="icrtFrom(${d}, -1)"><span>${escapeHtml(e.tt)}</span></button>` : "";
   return `<div class="icrt-box">
     <div class="icrt-ctl">
-      <button class="btn-primary" onclick="icrtFrom(${d}, 0, false)">▶ 從頭播放</button>
-      <button class="btn-ghost" onclick="icrtFrom(${d}, 0, true)">🐢 慢速</button>
+      <button class="btn-primary" onclick="icrtFrom(${d}, -1, false)">▶ 從頭播放</button>
+      <button class="btn-ghost" onclick="icrtFrom(${d}, -1, true)">🐢 慢速</button>
       <button class="btn-ghost" onclick="icrtPause()">⏯ 暫停／繼續</button>
       <button class="btn-ghost" onclick="stopSpeak(); ICRT_PLAY = null; icrtMark(-1)">⏹ 停止</button>
       <label class="icrt-slow"><input type="checkbox" id="icrt-slow"> 點字幕時慢速</label>
     </div>
-    <div class="icrt-sents">${rows || `<p class="empty-note">這一天沒有字幕檔，可以直接按「從頭播放」。</p>`}</div>
+    <div class="icrt-sents">${title}${rows || `<p class="empty-note">這一天沒有字幕檔，可以直接按「從頭播放」。</p>`}</div>
     ${icrtZhHtml(e)}
     <p class="icrt-tip">💡 點任何一句字幕，就從那一句開始播。聽完整集，再按下面的「開始闖關」做節目最後的測驗。${e.a ? "" : "（這一天還沒有原音，先用電腦朗讀）"}</p>
     ${session.user.role === "teacher" ? `<button class="btn-ghost" style="width:100%" onclick="icrtRefresh()">🔄 雲端資料夾加了新的一天？按這裡重新整理英聽島</button>` : ""}
@@ -2275,23 +2282,7 @@ function icrtZhHtml(e) {
   </details>`;
 }
 // 示範模式用的一天英聽資料（正式版從老師的雲端硬碟讀）
-window.ICRT_DEMO = [
-  { d: "2026-11-26", t: "App Helps People Help Trees in Germany", zt: "應用程式幫助人們照顧德國的樹", a: "",
-    r: [[1.77, 2.55, "What?", 0], [4.04, 10.97, "It's time for News for Kids 真的假的", 0], [20.49, 23.35, "Trees are good for the environment.", 1],
-      [23.75, 26.14, "They help make cities cooler.", 1], [26.57, 28.76, "They help clean the air.", 1], [29.06, 32.44, "But they need water to stay healthy.", 1],
-      [34.12, 39.86, "A city in Germany has more than 900,000 trees!", 1], [52.68, 56.89, "樹木對城市來說 有多種功能", 2],
-      [68.87, 71.96, "Each tree is a small circle.", 1], [73.1, 77.98, "A red or orange circle means it needs water.", 1],
-      [154.63, 160.5, "Vocabulary 有人發明顯示樹木狀況的地圖 好聰明的主意", 3], [160.87, 162.42, "City 城市", 3],
-      [238.63, 239.99, "It's quiz time!", 4], [241.51, 244.47, "How many trees does the city in Germany have?", 4], [244.84, 252.38, "A. 9000 B. 90000 C. 900000", 4],
-      [281.77, 285.72, "The answers are all available on the ICRT website and app.", 5]],
-    zp: [{ en: "Trees are good for the environment. They help make cities cooler. They help clean the air. But they need water to stay healthy.", zh: "樹木對環境有好處。它們有助於讓城市變得更涼爽。它們有助於清潔空氣。但它們需要水來保持健康。" },
-      { en: "This app makes helping the environment fun and easy!", zh: "這個應用程式讓保護環境變得有趣又輕鬆！" }],
-    zv: ["有人發明顯示樹木狀況的地圖，好聰明的主意！", "1. city 城市。", "I love trees that change color with the seasons. 我喜歡隨季節變顏色的樹。"],
-    v: [["city", "城市"], ["kind", "種類"], ["where", "哪裡"], ["map", "地圖"]],
-    qz: [{ q: "How many trees does the city in Germany have?", o: ["9000", "90000", "900000"], a: 2, s: 240.2, e: 252.38 },
-      { q: "What circle colors show a tree needs water?", o: ["Green and Blue", "Red and Orange", "Pink and Brown"], a: 1, s: 254.22, e: 266.55 },
-      { q: "What does the app show for each tree?", o: ["How old it is.", "How tall it is.", "How healthy it is."], a: 0, s: 268.49, e: 280.76 }] }
-];
+window.ICRT_DEMO = [{"d": "2026-11-26", "t": "App Helps People Help Trees in Germany", "zt": "應用程式幫助人們幫助德國的樹木", "a": "", "r": [[0.4, 3.26, "Trees are good for the environment.", 1], [3.66, 6.05, "They help make cities cooler.", 1], [6.48, 8.67, "They help clean the air.", 1], [8.97, 12.35, "But they need water to stay healthy.", 1], [14.03, 19.77, "A city in Germany has more than 900,000 trees!", 1], [20.43, 24.22, "the city cannot quickly give water to all of them.", 1], [24.56, 26.62, "So it made an app.", 1], [27.05, 29.31, "It shows a map of the city.", 1], [29.61, 32.29, "All of the trees are on the map.", 1], [33.09, 36.18, "Each tree is a small circle.", 1], [37.32, 42.2, "A red or orange circle means it needs water.", 1], [42.82, 46.58, "The app shows how much water it needs.", 1], [47.04, 53.72, "People in the city can see what kind of tree it is and how old it is.", 1], [54.05, 57.84, "They can also see where they can get water.", 1], [58.34, 61.52, "They give the tree water and tell the app.", 1], [62.18, 65.14, "Now, some have a favorite tree.", 1], [65.94, 71.62, "Some people say taking care of trees is like taking care of pets.", 1], [71.93, 76.77, "You have to give pets water and food to help them stay healthy.", 1], [77.27, 83.76, "some say taking care of trees with the app is like playing a video game", 1], [84.56, 89.47, "This app makes helping the environment fun and easy.", 1], [90.64, 96.51, "Vocabulary 有人發明顯示書目狀況的地圖 好聰明的主意", 3], [96.88, 98.43, "City城市", 3], [98.61, 113.86, "I love trees that change color with the seasons. 我喜欢随季节变颜色的树。 They make city life so much more interesting. 让都市生活有趣的多。 I totally agree. 我完全同意。", 3], [114.23, 115.84, "kind 种类", 3], [116.15, 119.97, "Have you ever seen the golden shower trees in Gaoshu?", 3], [120.18, 127.97, "你有看過高雄的阿波勒嗎? No! What kind of trees are they? 沒有,那是哪一種樹?", 3], [128.31, 129.86, "where 哪裡", 3], [130.07, 143.23, "They have bright yellow flowers that hang down like a waterfall. 它們有鮮豔的黃花像瀑布一樣下垂。 Wow! Where can I see them? 哪裡看得到?", 3], [143.44, 145.15, "Map. D2.", 3], [145.39, 155.75, "Look up Joe Rouroud on Google Maps. 你去谷歌地图上找 Joe Rouroud. If you go in summertime, you can't miss the flowers.", 3], [155.99, 159.36, "如果你是夏天去 不會錯過那些花的", 3], [159.7, 162.34, "请来一起读单字, City", 3], [163.31, 165.22, "诚实kind", 3], [166.26, 168.16, "种类 where", 3], [169.23, 170.95, "哪裡?Map", 3], [172.08, 172.99, "地圖", 3], [174.64, 176, "It's quiz time!", 4], [176.21, 177.35, "Question number one.", 4], [177.52, 180.48, "How many trees does the city in Germany have?", 4], [180.85, 188.39, "A. 9000 B. 90000 C. 900000", 4], [190.23, 194.91, "Question number two, what circle colors show a tree needs water?", 4], [195.22, 197.15, "A. Green and Blue", 4], [197.43, 199.94, "Be Red and Orange.", 4], [200.21, 202.56, "C. Pink and Brown", 4], [204.5, 208.93, "Question number three. What does the app show for each tree?", 4], [209.14, 216.77, "A. How old it is. B. How tall it is. C. How healthy it is.", 4]], "zp": [{"en": "Trees are good for the environment. They help make cities cooler. They help clean the air. But they need water to stay healthy. A city in Germany has more than nine hundred thousand trees! The city cannot quickly give water to all of them. So it made an app. It shows a map of the city. All of the trees are on the map!", "zh": "樹木對環境有好處。它們有助於讓城市變得更涼爽。它們有助於清潔空氣。但他們需要水來保持健康。德國的一個城市有超過九十萬棵樹！該市無法迅速為所有人提供水。於是就做了一個應用程式。它顯示了城市的地圖。所有的樹都在地圖上！"}, {"en": "Each tree is a small circle. A red or orange circle means it needs water. The app shows how much water it needs. People in the city can see what kind of tree it is and how old it is. They can also see where they can get water. They give the tree water and tell the app. Now some have a favorite tree!", "zh": "每棵樹都是一個小圓。紅色或橙色圓圈表示需要水。該應用程式顯示它需要多少水。城裡的人都可以看到這是什麼樹，樹齡有多大。他們還可以看到哪裡可以獲得水。他們給樹澆水並告訴應用程式。現在有些人有了最喜歡的樹！"}, {"en": "Some people say taking care of trees is like taking care of pets. You have to give pets water and food to help them stay healthy. Some say taking care of trees with the app is like playing a video game.", "zh": "有人說，照顧樹木就像照顧寵物。您必須給寵物水和食物以幫助它們保持健康。有人說使用該應用程式照顧樹木就像玩電子遊戲一樣。"}, {"en": "This app makes helping the environment fun and easy!", "zh": "這個應用程式讓保護環境變得有趣又輕鬆！"}], "zv": ["有人發明顯示樹木狀況的地圖，好聰明的主意！", "1.\tcity 城市。", "I love trees that change color with the seasons. 我喜歡隨季節變顏色的樹。They make city", "life so much more interesting! 讓都市生活有趣得多！", "I totally agree! 我完全同意！", "2.\tkind 種類。", "Have you ever seen the golden shower trees in Kaohsiung? 你有看過高雄的阿勃勒嗎？", "No. What kind of trees are they? 沒有，那是哪一種樹？", "3.\twhere 哪裡。", "They have bright yellow flowers that hang down like a waterfall.", "它們有鮮豔的黃花，像瀑布一樣下垂。", "Wow! Where can I see them? 哪裡看得到？", "4.\tmap 地圖。", "Look up Jiuru Road on Google Maps. 你去谷歌地圖上找九如路。If you go in summertime, you", "can't miss the flowers. 如果你是夏天去，不會錯過那些花的。", "請來一起讀單字。city城市    kind種類    where哪裡    map地圖"], "qz": [{"q": "How many trees does the city in Germany have?", "o": ["9,000", "90,000", "900,000"], "a": 2, "s": 175.91, "e": 188.79, "n": 1}, {"q": "What circle colors show a tree needs water?", "o": ["Green and blue", "Red and orange", "Pink and brown"], "a": 1, "s": 189.93, "e": 202.96, "n": 2}, {"q": "What does the app show for each tree?", "o": ["How old it is", "How tall it is", "How healthy it is"], "a": 0, "s": 204.2, "e": 217.17, "n": 3}], "tt": "ICRT News for Kids. November 26, 2026. App Helps People Help Trees in Germany.", "ct": 217.17}];
 function tangUnitPoems(unit) { const T = tangData(); return T ? T.poems.filter(p => tangStationUnit(p.n) === unit.unit) : []; }
 
 // ── 注音：字的右邊直排注音，聲調在旁邊（輕聲在上面） ──
@@ -5419,8 +5410,8 @@ function speakVocab(slow) { speakList(VOCAB_NOW.map(w => w.en), slow, markVocab)
 // 英聽原音：同一時間只播一個；慢速用 0.75 倍
 let AUDIO_NOW = null;
 function playAudio(url, slow) {
-  const ic = String(url).match(/^icrt:([\w-]+)#([\d.]+),([\d.]+)$/);   // 英聽島：雲端硬碟的新聞音檔，只播其中一段
-  if (ic) return icrtPlay(ic[1], Number(ic[2]), Number(ic[3]), slow);
+  const ic = String(url).match(/^icrt:([\w-]+)#([\d.]+),([\d.]+)(?:,([\d.]+))?$/);   // 英聽島：雲端硬碟的新聞音檔，只播其中一段
+  if (ic) return icrtPlay(ic[1], Number(ic[2]), Number(ic[3]), slow, null, Number(ic[4]) || 0);
   stopSpeak();
   try {
     AUDIO_NOW = new Audio(url);
