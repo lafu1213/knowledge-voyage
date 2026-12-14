@@ -5671,7 +5671,7 @@ function fillAccounts() {
   list.sort((a, b) => role === "teacher" ? 0 : byNum(a.seat, b.seat));
   sel.innerHTML = list.length
     ? `<option value="">${role === "teacher" ? "請選擇老師" : role === "parent" ? "請選擇孩子的名字" : "請選擇你的名字"}</option>` +
-      list.map(a => `<option value="${escapeHtml(a.name)}">${a.seat ? a.seat + " 號　" : ""}${escapeHtml(role === "teacher" ? a.name : shortName(a.name))}</option>`).join("")
+      list.map(a => `<option value="${escapeHtml(a.key || a.name)}">${a.seat ? a.seat + " 號　" : ""}${escapeHtml(role === "teacher" ? a.name : shortName(a.name))}</option>`).join("")
     : `<option value="">（這一班還沒有帳號）</option>`;
   document.getElementById("login-error").textContent = "";
 }
@@ -5706,7 +5706,10 @@ function backToRoles() {
 
 async function doLogin() {
   const role = document.getElementById("step-account").dataset.role;
-  const name = document.getElementById("account-select").value;
+  const pick = document.getElementById("account-select").value;
+  // 登入畫面的名冊名字中間是圈圈，選項的值是代號；登入成功才拿到完整名冊
+  const keyed = rosterList.find(a => a.key && a.key === pick);
+  const name = keyed ? keyed.name : pick;
   const password = document.getElementById("password-input").value.trim();
   const err = document.getElementById("login-error");
   const btn = document.getElementById("enter-btn");
@@ -5724,7 +5727,7 @@ async function doLogin() {
       if (role === "student") session.user.ext = demoExtOf(name);
       if (role === "teacher") { session.user.cls = accClass(acc); session.user.admin = session.user.cls === HOME_CLASS; }
     } else {
-      session = await api("login", { role, name, password });
+      session = await api("login", keyed ? { role, key: pick, password } : { role, name, password });
     }
     try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
     await enterApp();
@@ -5739,6 +5742,7 @@ async function doLogin() {
 async function enterApp() {
   setStatus(`<div class="spinner"></div>正在搬運題庫與冒險紀錄…`);
   try {
+    if (!DEMO) { try { rosterList = (await api("roster")).accounts; } catch (e) {} }   // 登入後換成完整名冊（老師看全名、排行榜分班）
     await loadData();
   } catch (e) {
     session = null;
