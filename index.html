@@ -5574,7 +5574,19 @@ function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(k
 function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); if (id === "quiz-modal") { stopSpeak(); const sc = document.getElementById("scratch"); if (sc && !sc.hidden) closeScratch(); } }
 function seatEmoji(seat) { const n = parseInt(seat, 10); return n ? SEAT_EMOJI[(n - 1) % SEAT_EMOJI.length] : "🧑‍🏫"; }
-function shortName(name) { return String(name).replace(/^\d{3}(?=\D)/, ""); }
+// 顯示名字：去掉前面的班級號碼；保護孩子的名字，中間的字換成圈圈（蔣依倫 → 蔣○倫）
+// 老師看得到全名；自己（家長看自己的孩子）也看得到全名
+function maskName(n) {
+  const m = String(n).match(/^(.*?)(家長)?$/), core = m[1], tail = m[2] || "";
+  if (/老師|示範|體驗/.test(core) || !/^[\u3400-\u9fff]{2,4}$/.test(core)) return n;
+  return (core.length === 2 ? core[0] + "○" : core[0] + "○".repeat(core.length - 2) + core[core.length - 1]) + tail;
+}
+function seeFullName(name) {
+  if (typeof session === "undefined" || !session || !session.user) return false;
+  const u = session.user;
+  return u.role === "teacher" || name === u.name || (!!u.child && (name === u.child || name === u.child + "家長"));
+}
+function shortName(name) { const s = String(name).replace(/^\d{3}(?=\D)/, ""); return seeFullName(name) ? s : maskName(s); }
 
 async function api(action, data = {}) {
   const res = await fetch(API_URL, {
