@@ -658,7 +658,7 @@
   .tq-pill { background: #dc2626 !important; color: #fff !important; animation: tqPulse 1.6s ease-in-out infinite; }
   @keyframes tqPulse { 50% { box-shadow: 0 0 0 6px rgba(220,38,38,.25); } }
   u.typo { text-decoration: none; border-bottom: 3px solid #ef4444; background: rgba(239,68,68,.15); padding: 0 2px; border-radius: 3px; }
-  /* 🌈 異想世界 */
+  /* 🌈 寶藏海異想村 */
   .dream-portal { position: absolute; right: 12px; top: 12px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 14px; border-radius: 18px; border: 2px solid #fff;
     background: linear-gradient(135deg, #f472b6, #a78bfa 45%, #38bdf8); color: #fff; font: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(167,139,250,.55); animation: dwFloat 3s ease-in-out infinite; font-size: 1.5rem; line-height: 1.1; }
   .dream-portal b { font-size: .86rem; } .dream-portal small { font-size: .68rem; opacity: .9; }
@@ -1376,7 +1376,7 @@
           <svg id="map-svg" role="group" aria-label="知識大航海地圖"></svg>
           <div id="avatar-layer"></div>
           <div id="map-toast" class="map-toast" hidden></div>
-          <button id="dream-portal" class="dream-portal" onclick="openDream()" hidden>🌈<b>異想世界</b><small>蓋自己的家</small></button>
+          <button id="dream-portal" class="dream-portal" onclick="openDream()" hidden>🌈<b>寶藏海異想村</b><small>蓋自己的家</small></button>
         </div>
       </div>
       <div class="map-hint" id="map-hint"></div>
@@ -2502,7 +2502,7 @@ function tangUnitMeta(u) {
 }
 
 // =========================================================
-// 🌈 異想世界：學習換材料、材料蓋家園；村莊參觀同學的家（主人同意才開放）；老師的天空城堡人人可以進來玩
+// 🌈 寶藏海異想村：學習換材料、材料蓋家園；村莊參觀同學的家（主人同意才開放）；老師的天空城堡人人可以進來玩
 // =========================================================
 const DW_MATS = [
   { k: "wood", icon: "🪵", name: "木材", from: "國語" }, { k: "stone", icon: "🪨", name: "石材", from: "數學" },
@@ -2598,8 +2598,8 @@ function dwOwned(kind, id, home = dw.home) {
 function dwFree(id, home = dw.home) { return dwOwned("item", id, home) - (home.it || []).filter(t => t[0] === id).length - (dw.hand && dw.hand.id === id && !dw.hand.from ? 0 : 0); }
 
 // ── 進島條件 ──
-const DW_MIN_Q = 10;   // 進異想世界：一局至少要做幾題才算數
-const DW_FIX_N = 2;    // 進異想世界：每天還要完成幾局錯題（錯題本訂正或歷史錯題複習）
+const DW_MIN_Q = 10;   // 進寶藏海異想村：一局至少要做幾題才算數
+const DW_FIX_N = 2;    // 進寶藏海異想村：每天還要完成幾局錯題（錯題本訂正或歷史錯題複習）
 const DW_FIX_UNITS = ["錯題本", "歷史錯題複習"];
 function dwGate() {
   if (!session || session.user.role !== "student" || dwRules().free) return { ok: true, list: [] };
@@ -2621,7 +2621,7 @@ function dwGate() {
 function dwTimeKey() { return "508_DREAM_T_" + session.user.name; }
 function dwTimeUsed() { const t = load(dwTimeKey(), null), d = nowStr().slice(0, 10); return t && t.d === d ? t.s : 0; }
 
-// ⏰ 異想世界的開放時段（老師在航海規則設定：星期幾＋幾點到幾點；老師自己不受限制）
+// ⏰ 寶藏海異想村的開放時段（老師在航海規則設定：星期幾＋幾點到幾點；老師自己不受限制）
 const DW_DAYS = ["日", "一", "二", "三", "四", "五", "六"];
 function dwHours() {
   const r = rulesNow(), days = Array.isArray(r.worldDays) && r.worldDays.length ? r.worldDays.map(Number) : [0, 1, 2, 3, 4, 5, 6];
@@ -2641,15 +2641,15 @@ function dwOpenNow() {
 async function openDream() {
   if (!session) return;
   const R = dwRules();
-  if (!R.on && session.user.role !== "teacher") return toast("🌈 異想世界還沒開放，請等老師宣布喔！");
-  if (!dwOpenNow()) return toast(`⏰ 現在不是異想世界的開放時間喔！開放時間：${dwHoursText()}`, 5000);
+  if (!R.on && session.user.role !== "teacher") return toast("🌈 寶藏海異想村還沒開放，請等老師宣布喔！");
+  if (!dwOpenNow()) return toast(`⏰ 現在不是寶藏海異想村的開放時間喔！開放時間：${dwHoursText()}`, 5000);
   const g = dwGate();
   if (!g.ok) return dwGateModal(g);
-  if (session.user.role === "student" && !R.free && dwTimeUsed() >= R.min * 60) return toast(`🌙 今天在異想世界已經玩滿 ${R.min} 分鐘了，明天再來吧！`, 4500);
+  if (session.user.role === "student" && !R.free && dwTimeUsed() >= R.min * 60) return toast(`🌙 今天在寶藏海異想村已經玩滿 ${R.min} 分鐘了，明天再來吧！`, 4500);
   let el = document.getElementById("dream");
   if (!el) { el = document.createElement("div"); el.id = "dream"; el.className = "dream"; document.body.appendChild(el); }
   el.hidden = false; document.body.classList.add("dream-open");
-  el.innerHTML = `<div class="dw-loading">🌈 正在打開異想世界的大門…</div>`;
+  el.innerHTML = `<div class="dw-loading">🌈 正在打開寶藏海異想村的大門…</div>`;
   try { dw.home = dwFix((await bridgeCall("homeGet", { who: dwMe() })).home || (dwIsT() ? JSON.parse(JSON.stringify(DW_TEACHER_HOME)) : null)); } catch (e) { dw.home = dwFix(dwIsT() ? JSON.parse(JSON.stringify(DW_TEACHER_HOME)) : null); }
   dw.tab = "world"; dw.view = null; dw.hand = null;
   await dwLoadVillage(); w3Reset();
@@ -2658,13 +2658,13 @@ async function openDream() {
   if (session.user.role === "student") dw.timer = setInterval(() => {
     const t = load(dwTimeKey(), null), d = nowStr().slice(0, 10), s = (t && t.d === d ? t.s : 0) + 5;
     store(dwTimeKey(), { d, s });
-    if (!dwOpenNow()) { closeDream(); toast(`⏰ 異想世界的開放時間到了，先回去囉！開放時間：${dwHoursText()}`, 6000); return; }
+    if (!dwOpenNow()) { closeDream(); toast(`⏰ 寶藏海異想村的開放時間到了，先回去囉！開放時間：${dwHoursText()}`, 6000); return; }
     const hEnd = dwHours().end, warn = (() => { const [a, b] = hEnd.split(":").map(Number), n = new Date(); return (a * 60 + b) - (n.getHours() * 60 + n.getMinutes()); })();
-    if (warn === 3 && !dw.warned) { dw.warned = 1; toast(`⏰ 再 3 分鐘異想世界就要關門了（${hEnd}），記得收尾喔！`, 5000); }
+    if (warn === 3 && !dw.warned) { dw.warned = 1; toast(`⏰ 再 3 分鐘寶藏海異想村就要關門了（${hEnd}），記得收尾喔！`, 5000); }
     const left = dwRules().min * 60 - s, el2 = document.getElementById("dw-time");
     if (dwRules().free) { if (el2) el2.textContent = "🎈 試玩中・不限時間"; return; }
     if (el2) el2.textContent = `⏳ 今天還能玩 ${Math.max(0, Math.ceil(left / 60))} 分鐘`;
-    if (left <= 0) { closeDream(); toast(`🌙 今天的異想世界時間（${dwRules().min} 分鐘）用完了，回去學習換更多材料吧！`, 5000); }
+    if (left <= 0) { closeDream(); toast(`🌙 今天的寶藏海異想村時間（${dwRules().min} 分鐘）用完了，回去學習換更多材料吧！`, 5000); }
   }, 5000);
 }
 function closeDream() {
@@ -2675,9 +2675,9 @@ function closeDream() {
 function dwGateModal(g) {
   const R = dwRules();
   document.getElementById("quiz-content").innerHTML = `<div style="text-align:center"><div style="font-size:3rem">🌈🔒</div>
-    <h2 style="margin:6px 0">異想世界還沒解鎖</h2><p>認真學習，就能進入異想世界蓋自己的家！每次進島都會檢查這三個條件：</p>
+    <h2 style="margin:6px 0">寶藏海異想村還沒解鎖</h2><p>認真學習，就能進入寶藏海異想村蓋自己的家！每次進島都會檢查這三個條件：</p>
     <div class="dw-gate">${g.list.map(x => `<div class="${x.ok ? "ok" : ""}"><b>${x.ok ? "✅" : "⬜"} ${escapeHtml(x.label)}</b><span>目前：${escapeHtml(x.have)}</span>${!x.ok && x.go ? `<button class="btn-ghost" onclick="closeModal('quiz-modal'); ${x.go}">去訂正</button>` : ""}</div>`).join("")}</div>
-    <p style="font-size:.85rem; opacity:.8">⏰ 開放時間：${dwHoursText()}。在異想世界每天最多玩 ${R.min} 分鐘。蓋房子的材料要靠答題換：國語→🪵、數學→🪨、英語→🧵、自然→🌱、社會→🏺、唐詩→📜。</p></div>`;
+    <p style="font-size:.85rem; opacity:.8">⏰ 開放時間：${dwHoursText()}。在寶藏海異想村每天最多玩 ${R.min} 分鐘。蓋房子的材料要靠答題換：國語→🪵、數學→🪨、英語→🧵、自然→🌱、社會→🏺、唐詩→📜。</p></div>`;
   openModal("quiz-modal");
 }
 function dwFix(h) {
@@ -2696,9 +2696,9 @@ async function dwFlush() {
 function renderDream() {
   const el = document.getElementById("dream"); if (!el) return;
   const me = session.user.role, mats = dwMats(), c = me === "student" ? coinState() : null;
-  const tabs = [["world", "🌍 異想世界"], ["castle", "🏰 老師城堡"], ...(me === "student" ? [["home", "🏠 我的家"], ["shop", "🛒 家具店"], ["gear", "⚔️ 裝備店"], ["bag", "🎒 材料與升級"]] : me === "teacher" ? [["home", "🌟 老師的示範家"]] : []), ["cards", "🃏 遊戲桌"], ["board", "📌 公佈欄"], ["list", "🏘️ 村莊名冊"]];
+  const tabs = [["world", "🌍 寶藏海異想村"], ["castle", "🏰 老師城堡"], ...(me === "student" ? [["home", "🏠 我的家"], ["shop", "🛒 家具店"], ["gear", "⚔️ 裝備店"], ["bag", "🎒 材料與升級"]] : me === "teacher" ? [["home", "🌟 老師的示範家"]] : []), ["cards", "🃏 遊戲桌"], ["board", "📌 公佈欄"], ["list", "🏘️ 村莊名冊"]];
   el.innerHTML = `<div class="dw-top">
-      <div class="dw-title">🌈 異想世界</div>
+      <div class="dw-title">🌈 寶藏海異想村</div>
       <div class="dw-tabs">${tabs.map(([k, l]) => `<button class="${dw.tab === k && !dw.view ? "on" : ""}" onclick="dwTab('${k}')">${l}</button>`).join("")}</div>
       <div class="dw-stat">${me === "student" ? `${DW_MATS.map(x => `<span title="${x.name}（${x.from}）">${x.icon}${mats[x.k]}</span>`).join("")}<span title="錢袋">🪙${c.wallet}</span><span id="dw-time">${dwRules().free ? "🎈 試玩中・不限時間" : `⏳ 今天還能玩 ${Math.max(0, Math.ceil((dwRules().min * 60 - dwTimeUsed()) / 60))} 分鐘`}</span>` : `<span>👀 ${me === "teacher" ? "老師" : "家長"}參觀模式</span>`}</div>
       <button class="dw-help-btn" onclick="dwTab('board')">📌 公佈欄・怎麼玩</button><button class="dw-close" onclick="closeDream()">✕ 回到寶藏海</button></div>
@@ -2713,7 +2713,7 @@ function dwGuide() {
   if (!g) { g = document.createElement("div"); g.id = "dw-guide"; g.className = "dw-guide"; document.getElementById("dream").appendChild(g); }
   g.hidden = false;
   g.innerHTML = `<div class="dw-guide-box"><button class="dw-guide-x" onclick="document.getElementById('dw-guide').hidden=true">✕</button>
-    <h2>🌈 異想世界怎麼玩？</h2>
+    <h2>🌈 寶藏海異想村怎麼玩？</h2>
     <ol>
       <li><b>🔑 先解鎖：</b>當天完成 ${R.n} 局闖關（每局至少 ${DW_MIN_Q} 題）和 ${DW_FIX_N} 局錯題練習、期末正確率 ${R.acc}% 以上、錯題全部訂正完，才能進島（每次進島都會檢查）。每天最多玩 ${R.min} 分鐘。</li>
       <li><b>🚶 到處走走：</b>電腦用 WASD／方向鍵走路、空白鍵跳、拖曳滑鼠轉視角；平板用左下角搖桿。右上角可以傳送到城堡或自己家。</li>
@@ -2723,11 +2723,11 @@ function dwGuide() {
       <li><b>🛒 買家具：</b>用錢袋裡的金幣在家具店買，有 130 多種，有些要搭配材料或房子升級後才能買。</li>
       <li><b>🏠 布置我的家：</b>點背包裡的家具，再點地板放上去；點擺好的家具可以拿起來移動、翻面。還能取家名、換屋頂顏色、地板和壁紙。</li>
       <li><b>🏗️ 升級房子：</b>帳篷 → 小木屋 → 紅磚屋 → 洋房 → 城堡。升級要五科的材料，只練擅長的科目蓋不起來喔！升級後，3D 世界裡你的房子也會跟著變大變漂亮。</li>
-      <li><b>💬 聊天：</b>3D 世界左上角是異想世界自己的聊天室（和寶藏海分開）。點同學的名字，或在「📢 大家」那裡選同學，就能講 🤫 悄悄話。不友善的字和聯絡方式一樣會被擋下，老師看得到紀錄。</li>
+      <li><b>💬 聊天：</b>3D 世界左上角是異想村自己的聊天室（和寶藏海的聊天室分開）。點同學的名字，或在「📢 大家」那裡選同學，就能講 🤫 悄悄話。不友善的字和聯絡方式一樣會被擋下，老師看得到紀錄。</li>
       <li><b>🏥 診所：</b>淋雨下雪太久、熬夜、玩太久或被殭屍打到會生病受傷，要付金幣看醫生；不看醫生會病倒在家不能出門。</li>
       <li><b>🎣 釣魚、🌱 種田、🐾 寵物：</b>買釣竿到湖邊碼頭釣魚收集圖鑑；用 🌱 材料在院子種菜，收成可以吃、煮湯、餵寵物；到寵物店認養寵物，要記得餵食、洗澡、陪牠玩。</li>
       <li><b>🃏 遊戲桌：</b>開一桌找同學玩牌：顏色數字接龍、抽鬼牌、大老二、心臟病，2～4 人，人不夠可以加 🤖 電腦玩家。</li>
-      <li><b>🌗 日夜和音樂：</b>異想世界的白天、晚霞、星空跟真實時間一樣；背景音樂由老師挑選，按右邊的 🎵 可以自己關掉聲音。</li>
+      <li><b>🌗 日夜和音樂：</b>寶藏海異想村的白天、晚霞、星空跟真實時間一樣；背景音樂由老師挑選，按右邊的 🎵 可以自己關掉聲音。</li>
       <li><b>🚪 開放參觀：</b>在「我的家」勾選「開放同學參觀」，同學就能走進你家；參觀別人家時，每天可以送每一家一張貼圖（👍🌟😍🏆🎉）。收到最多貼圖的家會上城堡的榮譽殿堂！</li>
     </ol></div>`;
 }
@@ -2904,7 +2904,7 @@ function dwVisitHtml() {
       <div class="dw-stickers">收到的貼圖：${dwStickerSum(name)}</div>
       ${session.user.role === "student" ? `<div class="dw-row">送一張貼圖：${DW_STICKERS.map(s => `<button class="dw-stk" onclick='dwSticker(${JSON.stringify(name)}, "${s}")'>${s}</button>`).join("")}</div><small>每天可以送每一家一張。</small>` : ""}
       ${session.user.role === "teacher" ? `<button class="btn-ghost" style="margin-top:8px" onclick='dwReset(${JSON.stringify(name)})'>🧹 名字不恰當：重設家名</button>` : ""}
-      <button class="btn-primary" style="width:100%; margin-top:10px" onclick="dw.view=null; renderDream()">⬅ 回到異想世界</button></div></div></div>`;
+      <button class="btn-primary" style="width:100%; margin-top:10px" onclick="dw.view=null; renderDream()">⬅ 回到寶藏海異想村</button></div></div></div>`;
 }
 async function dwSticker(to, s) {
   try { const r = await bridgeCall("homeSticker", { to, s }); const v = (dw.village || []).find(x => x.name === to); if (v) v.st = r.st; toast(`${s} 已經送給 ${shortName(to)}！`); renderDream(); }
@@ -2955,7 +2955,7 @@ function dwCastleHtml() {
   };
   const defs = `<defs><linearGradient id="crb2" x1="0" x2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".25" stop-color="#facc15"/><stop offset=".5" stop-color="#4ade80"/><stop offset=".75" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>`;
   const hot = Object.entries(DW_CASTLE_ITEMS).filter(([, v]) => v.hot);
-  return `<div class="dw-castle"><div class="dw-castle-head"><button class="btn-ghost" style="float:left" onclick="dwTab('world')">⬅ 回到異想世界</button><h2>🏰 船長老師的天空城堡</h2><p>歡迎光臨！點有 ✨ 的地方可以玩，許願池和扭蛋機每天都有禮物喔！</p></div>
+  return `<div class="dw-castle"><div class="dw-castle-head"><button class="btn-ghost" style="float:left" onclick="dwTab('world')">⬅ 回到寶藏海異想村</button><h2>🏰 船長老師的天空城堡</h2><p>歡迎光臨！點有 ✨ 的地方可以玩，許願池和扭蛋機每天都有禮物喔！</p></div>
     <div class="dw-home-wrap"><div class="dw-room">${dwIso(DW_CASTLE, { n: 12, tw: 58, wallH: 120, wall: "#7c3aed", extraItems: DW_CASTLE_ITEMS, click: "dwCastleTap", extraWall: wall, defs, maxW: 1000 })}</div>
     <div class="dw-side"><div class="dw-card" id="dw-castle-panel">${dwCastlePanel("intro")}</div>
       <div class="dw-card"><b>✨ 城堡景點</b><div class="dw-hot">${hot.map(([k, v]) => `<button onclick="dwHot('${k}')">${v.emoji}<small>${v.name}</small></button>`).join("")}</div></div></div></div></div>`;
@@ -3025,7 +3025,7 @@ function dwNote(f) {
   } catch (e) {}
 }
 
-// ── 🌍 3D 方塊世界：一進異想世界就站在村莊廣場上，走到門口就能進屋 ──
+// ── 🌍 3D 方塊世界：一進寶藏海異想村就站在村莊廣場上，走到門口就能進屋 ──
 const W3D_LIB = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 let w3 = null;   // { renderer, scene, camera, ... } 只建一次，切回來時重新掛上
 function w3Load() {
@@ -3436,7 +3436,7 @@ function w3Create() {
   const hud = document.createElement("div"); hud.className = "dw3d-hud";
   hud.innerHTML = `<div class="dw3d-help">${w3Touch() ? "👈 左下搖桿走路・👆 滑畫面轉視角・右下 ⤒ 跳" : ""}<span class="dw3d-help-pc">🖱️ 拖曳轉視角　⌨️ WASD／方向鍵走路　空白鍵跳（空中再按一次二段跳）　F 打殭屍　H 喝藥水　走到門口按 E 進屋　✨ 找找看天上的黃色光柱，底下就是今天的 ❓寶箱！</span></div>
     <div class="dw3d-prompt" id="dw3d-prompt" hidden></div>
-    ${session.user.role !== "parent" ? `<div class="dw3d-chat ${w3Small() ? "min" : ""}" id="dw3d-chat"><div class="dw3d-chat-head" onclick="this.parentNode.classList.toggle('min')">💬 異想世界聊天室<span>▾</span></div>
+    ${session.user.role !== "parent" ? `<div class="dw3d-chat ${w3Small() ? "min" : ""}" id="dw3d-chat"><div class="dw3d-chat-head" onclick="this.parentNode.classList.toggle('min')">💬 寶藏海異想村聊天室<span>▾</span></div>
       <div class="dw3d-chat-list" id="dw3d-chat-list"></div>
       <div class="dw3d-chat-quick">${["嗨！👋", "來我家玩！🏠", "寶箱在這裡！❓", "好漂亮！😍", "一起去城堡！🏰", "加油！💪"].map(t => `<button onclick="w3Say('${t}')">${t}</button>`).join("")}</div>
       <form class="dw3d-chat-form" onsubmit="event.preventDefault(); w3Say(this.t.value); this.t.value='';"><select id="dw3d-to" title="要對誰說" onchange="w3.chatTo=this.value"><option value="">📢 大家</option></select><input name="t" maxlength="40" placeholder="說點什麼…（Enter 送出）" autocomplete="off"><button>送出</button></form></div>` : ""}
@@ -4004,7 +4004,7 @@ function w3MusicMuted() { try { return localStorage.getItem("508_MUSIC_MUTE") ==
 function w3MusicMenu() {
   const c = document.getElementById("dw3d-card"), p = document.getElementById("dw-castle-panel"); if (!c || !p) return;
   const cur = rulesNow().worldMusic || "auto", muted = w3MusicMuted();
-  p.innerHTML = `<b>🎵 音樂和時間</b><p style="margin:6px 0;font-size:.85rem">現在是 ${nowStr().slice(11, 16)}，異想世界的白天和夜晚跟真實時間一樣：早上 6 點天亮、傍晚有晚霞、晚上 6 點以後是滿天星星 🌙。</p>
+  p.innerHTML = `<b>🎵 音樂和時間</b><p style="margin:6px 0;font-size:.85rem">現在是 ${nowStr().slice(11, 16)}，寶藏海異想村的白天和夜晚跟真實時間一樣：早上 6 點天亮、傍晚有晚霞、晚上 6 點以後是滿天星星 🌙。</p>
     <p style="margin:6px 0;font-size:.85rem">正在播放：<b>${W3_MUSIC[cur]}</b>${dwIsT() ? "" : "（老師選的）"}</p>
     <button class="dw-btn" onclick="w3MusicMute(${!muted})">${muted ? "🔊 打開音樂" : "🔇 我先不要聽音樂"}</button>
     ${dwIsT() ? `<div style="margin-top:10px"><b>老師選全班的音樂：</b><div class="dw-row" style="margin-top:6px; flex-wrap:wrap">${Object.entries(W3_MUSIC).map(([k, v]) => `<button class="dw-btn ${k === cur ? "on" : ""}" onclick="w3MusicSet('${k}')">${v}</button>`).join("")}</div><small>學生的畫面約 5 秒內換歌；每個人也可以自己關掉聲音。</small></div>` : ""}`;
@@ -4733,7 +4733,7 @@ function vbSvg(T, me, fresh) {
       ${ball}${fx}
     </svg></div>`;
 }
-// ════════ 📌 異想世界公佈欄：老師公告、今天的世界、開放時間、地點導覽、所有玩法、物價表 ════════
+// ════════ 📌 寶藏海異想村公佈欄：老師公告、今天的世界、開放時間、地點導覽、所有玩法、物價表 ════════
 function dwGo(where) { dw.tab = "world"; dw.view = null; renderDream(); setTimeout(() => { if (w3) w3Warp(where); }, 600); }
 function dwBoardHtml() {
   const r = rulesNow(), R = dwRules(), n = noticeNow(), T = dwIsT();
@@ -4742,10 +4742,10 @@ function dwBoardHtml() {
   const places = [["castle", "🏰 老師的天空城堡", "許願池、扭蛋機、榮譽殿堂、水族館…10 個好玩的地方"], ["inside", "✨ 城堡大廳", "走進城堡裡面探險"], ["home", "🏠 我的家", "布置、蓋方塊、院子種田"], ["clinic", "🏥 508 診所", "生病受傷找王醫生"], ["pets", "🐾 毛毛寵物店", "認養寵物、買飼料"], ["tag", "👻 鬼抓人遊樂場", "8 間小屋、草叢、隧道，躲貓貓"], ["bb", "🏀 投籃機", "45 秒投籃，挑戰班上排行榜"]];
   const facs = [["🎣 釣魚碼頭", "西北邊的湖邊"], ["🥋 功夫擂台", "東北邊的紅磚高台"], ["🏐 排球場", "城堡後面的沙灘"], ["👻 鬼抓人遊樂場", "排球場東邊"], ["🏀 投籃機", "排球場西邊"], ["📌 公佈欄", "城堡大門左前方"]];
   return `<div class="bd">
-    <div class="bd-head"><div class="bd-pin">📌</div><div><h2>異想世界公佈欄</h2><small>所有玩法、規則、物價都在這裡　·　${nowStr().slice(0, 16)}</small></div></div>
+    <div class="bd-head"><div class="bd-pin">📌</div><div><h2>寶藏海異想村公佈欄</h2><small>所有玩法、規則、物價都在這裡　·　${nowStr().slice(0, 16)}</small></div></div>
     <nav class="bd-nav">${[["notice", "📢 公告"], ["today", "🌦️ 今天的世界"], ["map", "🗺️ 地點導覽"], ["how", "🎮 玩法說明"], ["price", "🪙 物價表"], ["rule", "📜 生活公約"]].map(([k, l]) => `<a href="#bd-${k}" onclick="event.preventDefault(); document.getElementById('bd-${k}').scrollIntoView({behavior:'smooth'})">${l}</a>`).join("")}</nav>
     ${sec("notice", "📢 老師公告", n ? `<div class="bd-notice">${escapeHtml(n.text)}${n.until ? `<small>（公告到 ${new Date(n.until).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}）</small>` : ""}</div>` : `<p class="dw-note">目前沒有新公告。</p>`)}
-    ${sec("today", "🌦️ 今天的異想世界", `<div class="bd-grid">
+    ${sec("today", "🌦️ 今天的寶藏海異想村", `<div class="bd-grid">
       <div><b>⏰ 開放時間</b>${escapeHtml(dwHoursText())}</div>
       <div><b>⏳ 每天可以玩</b>${R.free ? "🎈 試玩中，不限時間" : R.min + " 分鐘"}</div>
       <div><b>🔑 進島條件</b>${R.free ? "試玩中，不用條件" : `今天完成 ${R.n} 局（每局 ${DW_MIN_Q} 題以上）＋${DW_FIX_N} 局錯題練習、正確率 ${R.acc}%、錯題清零`}</div>
@@ -4768,7 +4768,7 @@ function dwBoardHtml() {
       <details><summary>👻 鬼抓人遊樂場</summary><p>在排球場東邊。裡面有 8 間小屋（草叢屋、稻草屋、木桶屋、粉紅屋、藍色屋…）、草叢牆、稻草堆和石頭小隧道。<b>🙈 我來躲</b>：小幽靈當鬼，躲進小屋正中間牠就看不到你，但牠會到處檢查小屋，撐 60 秒就贏。<b>👻 我當鬼</b>：90 秒內找出 5 個小朋友（3 個躲在小屋裡、2 個會逃跑）。跑出遊樂場 5 秒這局就不算。贏了送材料（每種每天 3 次）。</p></details>
       <details><summary>🏀 投籃機</summary><p>在排球場西邊。45 秒內，力道條跑到 <b>綠色區</b> 按「🏀 投！」（電腦按空白鍵）：綠色是空心球、黃色可能擦板進也可能彈出。罰球線 2 分、三分線 3 分，連進 3 球以上每球再 +1。得到 20 分以上送材料（每天 3 次），最高分會上班上排行榜！</p></details>
       <details><summary>🃏 遊戲桌、♟️ 暗棋、⚫ 五子棋、🥋 擂台、🏐 排球</summary><p>${Object.values(CARD_GAMES).map(g => `<b>${g.name}</b>：${g.tip}`).join("<br>")}<br>人不夠可以加 🤖 電腦玩家。</p></details>
-      <details><summary>💬 聊天和悄悄話</summary><p>3D 世界左上角是異想世界的聊天室；點同學的名字就能講 🤫 悄悄話。不友善的字和聯絡方式會被擋下，老師看得到所有紀錄。</p></details>
+      <details><summary>💬 聊天和悄悄話</summary><p>3D 世界左上角是異想村的聊天室；點同學的名字就能講 🤫 悄悄話。不友善的字和聯絡方式會被擋下，老師看得到所有紀錄。</p></details>
       <details><summary>🏰 老師的城堡</summary><p>許願池每天送材料、扭蛋機每天免費轉一次、榮譽殿堂展示收到最多貼圖的家，還有水族館、星空塔等等，走到有名牌的地方按 E 玩。</p></details></div>`)}
     ${sec("price", "🪙 物價表", `<div class="bd-prices">
       <div><h4>⚔️ 裝備店</h4><table>${DW_GEAR.map(g => price(g.emoji, g.name, g.price, g.tip)).join("")}</table></div>
@@ -4776,7 +4776,7 @@ function dwBoardHtml() {
       <div><h4>🐾 寵物店</h4><table>${DW_PETS.map(x => price(x.e, "認養" + x.n, x.price, "")).join("")}${price("🦴", "寵物飼料", 5, "一包")}</table></div>
       <div><h4>🌱 種子（用材料）</h4><table>${DW_CROPS.map(c => `<tr><td>${c.e} ${c.n}</td><td class="num">🌱${c.cost}</td><td>${c.min >= 60 ? c.min / 60 + " 小時" : c.min + " 分鐘"}成熟</td></tr>`).join("")}</table></div></div>
       <p class="dw-note">家具店有 130 多種家具，價錢寫在每件家具上。</p>`)}
-    ${sec("rule", "📜 異想世界生活公約", `<ol class="bd-rule"><li>先學習、再來玩：錯題要訂正完喔！</li><li>說好話：不罵人、不嘲笑、不留電話地址等聯絡方式。</li><li>尊重別人的家：沒開放的家不要硬闖，別人的院子不能亂蓋。</li><li>照顧好自己：下雨帶傘、早點睡、玩一陣子讓眼睛休息。</li><li>照顧寵物：認養了就要負責到底。</li><li>遇到問題找老師：在寶藏海按「📩 私訊」告訴老師。</li></ol>`)}
+    ${sec("rule", "📜 寶藏海異想村生活公約", `<ol class="bd-rule"><li>先學習、再來玩：錯題要訂正完喔！</li><li>說好話：不罵人、不嘲笑、不留電話地址等聯絡方式。</li><li>尊重別人的家：沒開放的家不要硬闖，別人的院子不能亂蓋。</li><li>照顧好自己：下雨帶傘、早點睡、玩一陣子讓眼睛休息。</li><li>照顧寵物：認養了就要負責到底。</li><li>遇到問題找老師：在寶藏海按「📩 私訊」告訴老師。</li></ol>`)}
     ${T ? `<p class="dw-note">👩‍🏫 老師：公告、開放時間、天氣地形、殭屍、音樂都在「⚓ 老師艦橋 → 🏴‍☠️ 航海規則」設定，這裡會自動更新。</p>` : ""}
   </div>`;
 }
@@ -4798,7 +4798,7 @@ function w3BoardPaint() {
   if (!w3 || !w3.board) return; const { c, tex } = w3.board, g = c.getContext("2d"), r = rulesNow(), n = noticeNow();
   const sig = JSON.stringify([n && n.text, r.worldWeather, r.worldTheme, r.zombieOn, dwHoursText(), nowStr().slice(0, 13)]); if (sig === w3.boardSig) return; w3.boardSig = sig;
   g.fillStyle = "#c69c6d"; g.fillRect(0, 0, 640, 400); g.fillStyle = "#fffdf5"; g.fillRect(16, 16, 608, 368);
-  g.fillStyle = "#7c3aed"; g.font = "bold 44px sans-serif"; g.textAlign = "center"; g.fillText("📌 異想世界公佈欄", 320, 70);
+  g.fillStyle = "#7c3aed"; g.font = "bold 44px sans-serif"; g.textAlign = "center"; g.fillText("📌 寶藏海異想村公佈欄", 320, 70);
   g.textAlign = "left"; g.font = "bold 26px sans-serif"; g.fillStyle = "#b91c1c";
   const wrap = (t, x, y, w, lh, max) => { let line = "", k = 0; for (const ch of t) { if (g.measureText(line + ch).width > w) { g.fillText(line, x, y + k * lh); line = ch; if (++k >= max) return y + k * lh; } else line += ch; } g.fillText(line, x, y + k * lh); return y + (k + 1) * lh; };
   let y = wrap(n ? "📢 " + n.text : "📢 目前沒有新公告", 40, 120, 560, 34, 2);
@@ -5194,7 +5194,7 @@ function dwGearHtml() {
   const card = x => { const have = dwGearHave(x.id), poor = c.wallet < x.price, once = x.k !== "potion" && have;
     return `<div class="dw-shop-card"><div class="e">${x.emoji}</div><b>${x.name}</b><small>🪙${x.price}</small><small style="color:#64748b">${x.tip}</small>${have ? `<i>${x.k === "potion" ? "還有 " + have + " 瓶" : "已擁有"}</i>` : ""}
       ${once ? `<button disabled>已擁有</button>` : `<button ${poor ? "disabled" : ""} onclick="dwGearBuy('${x.id}')">${poor ? "金幣不夠" : "購買"}</button>`}</div>`; };
-  return `<div class="dw-shop"><p class="dw-note">🧟 異想世界的荒野裡有殭屍出沒！被碰到會少一顆 ❤️，愛心用完會昏倒，掉 1～2 個材料，然後被送回城堡門口。
+  return `<div class="dw-shop"><p class="dw-note">🧟 寶藏海異想村的荒野裡有殭屍出沒！被碰到會少一顆 ❤️，愛心用完會昏倒，掉 1～2 個材料，然後被送回城堡門口。
     村莊廣場、每一家的房子和院子都是 🛡️ 安全區，殭屍進不來。買把劍（按 F 或點畫面攻擊）、穿上盔甲（愛心變多）、帶幾瓶藥水，再去冒險吧！打倒殭屍有機會撿到材料喔（每天最多 6 個）。</p>
     <p class="dw-note">目前裝備：${g.sw ? g.sw.emoji + g.sw.name : "👊 空手"}・${g.ar ? g.ar.emoji + g.ar.name : "沒穿盔甲"}・❤️×${g.max}${g.spd > 1 ? "・👟 跑鞋" : ""}・🧪×${g.pot}</p>
     <div class="dw-shop-grid">${DW_GEAR.map(card).join("")}</div></div>`;
@@ -7187,7 +7187,7 @@ function renderPills() {
   if (portal) {
     const off = rulesNow().worldOn !== true;
     portal.hidden = !FINAL || (off && u.role !== "teacher");
-    portal.innerHTML = `🌈<b>異想世界</b><small>${off ? "🔒 尚未開放（老師預覽）" : "蓋自己的家"}</small>`;
+    portal.innerHTML = `🌈<b>寶藏海異想村</b><small>${off ? "🔒 尚未開放（老師預覽）" : "蓋自己的家"}</small>`;
   }
   const pills = document.getElementById("pills");
   let html = `<span class="pill" style="cursor:pointer" onclick="openAvatarPicker()" title="換頭像">${photoOf(u.name, myPv()) ? `<img class="pill-face" src="${photoOf(u.name, myPv())}" alt="">` : myEmoji()} ${ROLE_INFO[u.role].icon} ${escapeHtml(u.name)} ✏️</span>`;
@@ -8617,7 +8617,7 @@ async function loadBridgeRules() {
   try { bridgeState.rules = (await bridgeCall("rules")).rules; } catch (e) { /* 舊版後端沒有艦橋，就照預設 */ }
 }
 function rulesNow() { return Object.assign({}, DEFAULT_RULES, bridgeState.rules || {}); }
-// ── 📢 跑馬燈：老師臨時公告（例如「今晚異想世界開放 9～10 點」），學生一進系統就看到，異想世界裡也看得到 ──
+// ── 📢 跑馬燈：老師臨時公告（例如「今晚寶藏海異想村開放 9～10 點」），學生一進系統就看到，寶藏海異想村裡也看得到 ──
 function noticeNow() { const n = rulesNow().notice; return n && n.text && (!n.until || Date.now() < n.until) ? n : null; }
 function noticeRender() {
   const n = noticeNow(), bars = [document.getElementById("notice-bar"), document.getElementById("dw-notice")].filter(Boolean);
@@ -8640,7 +8640,7 @@ async function noticeSave(clear) {
 function noticeEditorHtml() {
   const n = noticeNow();
   return `<div class="bridge-switch" style="border-color:#f59e0b"><span style="width:100%"><b>📢 跑馬燈公告</b>${n ? `<span style="margin-left:8px; color:#16a34a; font-weight:800">公告中${n.until ? `（到 ${new Date(n.until).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}）` : "（直到撤下）"}</span>` : ""}<br>
-    <small>臨時調整或想提醒全班的事，例如「今晚異想世界開放時間是 9 點到 10 點」。學生一進系統就會跳出提醒，畫面上方和異想世界裡也會一直跑著。</small>
+    <small>臨時調整或想提醒全班的事，例如「今晚寶藏海異想村開放時間是 9 點到 10 點」。學生一進系統就會跳出提醒，畫面上方和寶藏海異想村裡也會一直跑著。</small>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px"><input id="notice-text" maxlength="80" style="flex:1; min-width:220px; padding:6px 10px; border-radius:10px; border:1px solid rgba(245,196,81,.5); font:inherit" placeholder="輸入公告（最多 80 字）" value="${n ? escapeHtml(n.text) : ""}">
       <select id="notice-hrs"><option value="1">顯示 1 小時</option><option value="3">3 小時</option><option value="-1" selected>到今天結束</option><option value="72">3 天</option><option value="168">一週</option><option value="0">直到我撤下</option></select>
       <button class="btn-accent" style="padding:6px 14px" onclick="noticeSave(false)">📢 發布</button>${n ? `<button class="btn-ghost" style="padding:6px 14px" onclick="noticeSave(true)">撤下</button>` : ""}</div></span></div>`;
@@ -9224,21 +9224,21 @@ async function renderBridge() {
         <label class="bridge-switch"><input type="checkbox" id="rule-fast" ${r.fastOn !== false ? "checked" : ""}> <span><b>⚡ 快答特權</b><br><small>等級愈高，每題最少停留秒數愈短：Lv.20 → 11 秒、Lv.40 → 10 秒、Lv.60 → 9 秒、Lv.80 → 8 秒（最低 8 秒）。閱讀測驗、唐詩等有文章的題目一律 ${PACE.minSeconds} 秒；掉級自動恢復；當天有亂答警告就暫停到隔天。</small></span></label>
         <label class="bridge-switch"><input type="checkbox" id="rule-balance" ${r.balanceOn !== false ? "checked" : ""}> <span><b>⚖️ 均衡航行</b><br><small>同一科今天連續跑滿幾局後，下一局要先去他正確率最低的科目跑一局，才能再回來（唐詩算國語、單字王算英語；錯題島訂正、老師考卷不受限）。</small>
           <div style="display:flex; gap:8px; align-items:center; margin-top:6px; font-size:.9rem">同一科連續 <input type="number" id="rule-balance-n" min="2" max="10" style="width:60px" value="${r.balanceN || 3}"> 局後換科</div></span></label>
-        <label class="bridge-switch"><input type="checkbox" id="rule-world" ${r.worldOn === true ? "checked" : ""}> <span><b>🌈 異想世界</b><br><small>學生要達到下面的條件才能進島蓋家；每次進島都會檢查，錯題沒訂正完就進不去。</small>
+        <label class="bridge-switch"><input type="checkbox" id="rule-world" ${r.worldOn === true ? "checked" : ""}> <span><b>🌈 寶藏海異想村</b><br><small>學生要達到下面的條件才能進島蓋家；每次進島都會檢查，錯題沒訂正完就進不去。</small>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; font-size:.9rem">每天至少完成 <input type="number" id="rule-world-n" min="0" max="50" style="width:56px" value="${r.worldSessions ?? 5}"> 局闖關（每局 10 題以上）＋ 2 局錯題練習；正確率 <input type="number" id="rule-world-acc" min="0" max="100" style="width:56px" value="${r.worldAcc ?? 70}"> % 以上、錯題清零；每天最多玩 <input type="number" id="rule-world-min" min="5" max="120" style="width:56px" value="${r.worldMin || 20}"> 分鐘</div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; font-size:.9rem">⏰ 開放時段：${DW_DAYS.map((d, i) => `<label style="display:inline-flex; gap:2px; align-items:center"><input type="checkbox" class="rule-world-day" value="${i}" ${(Array.isArray(r.worldDays) && r.worldDays.length ? r.worldDays.map(Number) : [0, 1, 2, 3, 4, 5, 6]).includes(i) ? "checked" : ""}>${d}</label>`).join("")}
             　<input type="time" id="rule-world-start" value="${r.worldStart || "00:00"}"> 到 <input type="time" id="rule-world-end" value="${r.worldEnd || "23:59"}">
             <button type="button" class="btn-ghost" style="padding:2px 10px; font-size:.8rem" onclick="document.querySelectorAll('.rule-world-day').forEach(c=>c.checked=true); document.getElementById('rule-world-start').value='00:00'; document.getElementById('rule-world-end').value='23:59'">全天開放</button>
             <button type="button" class="btn-ghost" style="padding:2px 10px; font-size:.8rem" onclick="document.querySelectorAll('.rule-world-day').forEach(c=>c.checked=true); document.getElementById('rule-world-start').value='16:00'; document.getElementById('rule-world-end').value='20:00'">放學後 16～20 點</button>
             <button type="button" class="btn-ghost" style="padding:2px 10px; font-size:.8rem" onclick="document.querySelectorAll('.rule-world-day').forEach(c=>c.checked=[0,5,6].includes(+c.value)); document.getElementById('rule-world-start').value='09:00'; document.getElementById('rule-world-end').value='21:00'">只開週五～週日</button></div>
-          <small>學生只能在這個時段進入異想世界，時間到會自動送回寶藏海（關門前 3 分鐘提醒）。老師不受限制。</small>
+          <small>學生只能在這個時段進入寶藏海異想村，時間到會自動送回寶藏海（關門前 3 分鐘提醒）。老師不受限制。</small>
           <small>🎈 <b>試玩模式</b>：局數和正確率都填 <b>0</b>，就不檢查任何條件（錯題也不用先訂正）、也不限每天時間。<button type="button" class="btn-ghost" style="padding:2px 10px; font-size:.8rem" onclick="document.getElementById('rule-world').checked=true; document.getElementById('rule-world-n').value=0; document.getElementById('rule-world-acc').value=0; toast('🎈 已填好試玩設定，記得按下面的「💾 儲存航海規則」')">一鍵填好試玩設定</button></small></span></label>
-        <div class="bridge-switch"><span><b>🎵 異想世界的背景音樂</b><br><select id="rule-music" style="margin-top:6px">${Object.entries(W3_MUSIC).map(([k, v]) => `<option value="${k}" ${(r.worldMusic || "auto") === k ? "selected" : ""}>${v}</option>`).join("")}</select><br><small>音樂是即時合成的原創小曲。每個學生可以自己按 🎵 關掉聲音。異想世界的白天、晚霞、夜晚會跟著真實時間變化。</small></span></div>
-        <div class="bridge-switch"><span><b>🌦️ 異想世界的天氣和地形</b><br>
+        <div class="bridge-switch"><span><b>🎵 寶藏海異想村的背景音樂</b><br><select id="rule-music" style="margin-top:6px">${Object.entries(W3_MUSIC).map(([k, v]) => `<option value="${k}" ${(r.worldMusic || "auto") === k ? "selected" : ""}>${v}</option>`).join("")}</select><br><small>音樂是即時合成的原創小曲。每個學生可以自己按 🎵 關掉聲音。寶藏海異想村的白天、晚霞、夜晚會跟著真實時間變化。</small></span></div>
+        <div class="bridge-switch"><span><b>🌦️ 寶藏海異想村的天氣和地形</b><br>
           天氣 <select id="rule-weather">${Object.entries(W3_WEATHER).map(([k, v]) => `<option value="${k}" ${(r.worldWeather || "sunny") === k ? "selected" : ""}>${v}</option>`).join("")}</select>
           　地形 <select id="rule-theme">${Object.entries(W3_THEMES).map(([k, v]) => `<option value="${k}" ${(r.worldTheme || "meadow") === k ? "selected" : ""}>${v.name}</option>`).join("")}</select><br>
           <small>只換天氣和草地、樹葉、沙灘、湖水的樣子；同學的房子、院子和蓋好的方塊都不會改變。在 3D 世界裡按右邊「🌦️ 天氣和地形」也能直接換。</small></span></div>
-        <label class="bridge-switch"><input type="checkbox" id="rule-zombie" ${r.zombieOn !== false ? "checked" : ""}> <span><b>🧟 異想世界的殭屍</b><br><small>打開：荒野會有殭屍追人，被碰到會少愛心，愛心用完掉 1～2 個材料。關掉：殭屍全部消失，可以安心逛。在 3D 世界裡也可以直接按右邊的「🧟 殭屍」按鈕切換。</small></span></label>
+        <label class="bridge-switch"><input type="checkbox" id="rule-zombie" ${r.zombieOn !== false ? "checked" : ""}> <span><b>🧟 寶藏海異想村的殭屍</b><br><small>打開：荒野會有殭屍追人，被碰到會少愛心，愛心用完掉 1～2 個材料。關掉：殭屍全部消失，可以安心逛。在 3D 世界裡也可以直接按右邊的「🧟 殭屍」按鈕切換。</small></span></label>
         <button class="btn-accent" style="padding:10px 18px" onclick="saveRules()">💾 儲存航海規則</button>
         <p style="font-size:.8rem; opacity:.75">儲存後，學生的畫面約 5 秒內就會跟著改變。</p>`);
     } else if (t === "conduct") {
@@ -9307,7 +9307,7 @@ async function saveRules() {
     worldAcc: Math.max(0, Math.min(100, Number(document.getElementById("rule-world-acc").value) || 0)), worldMin: Math.max(5, Math.min(120, Number(document.getElementById("rule-world-min").value) || 20)), zombieOn: document.getElementById("rule-zombie").checked, worldMusic: document.getElementById("rule-music").value, worldWeather: document.getElementById("rule-weather").value, worldTheme: document.getElementById("rule-theme").value,
     worldStart: document.getElementById("rule-world-start").value || "00:00", worldEnd: document.getElementById("rule-world-end").value || "23:59",
     worldDays: [...document.querySelectorAll(".rule-world-day:checked")].map(c => Number(c.value)) };
-  if (!rules.worldDays.length) return toast("⚠️ 異想世界至少要開放一天（全部不想開，可以直接取消勾選「開放異想世界」）");
+  if (!rules.worldDays.length) return toast("⚠️ 寶藏海異想村至少要開放一天（全部不想開，可以直接取消勾選「開放寶藏海異想村」）");
   if (rules.openStart >= rules.openEnd) return toast("⚠️ 開放時間的開始要早於結束");
   if (rules.sessionMin > rules.dailyMin) return toast("⚠️ 連續使用時間不能超過每天的上限");
   try {
