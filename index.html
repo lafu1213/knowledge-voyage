@@ -5652,11 +5652,16 @@ function setStatus(html) { document.getElementById("splash-status").innerHTML = 
 // ── 登入：老師直接選帳號（501～508 老師）；學生、家長先選班級、再選自己 ──
 const CLASS_KEY = "508_LAST_CLASS";
 /** 帳號屬於哪一班：名冊「班級」欄 → 家長看孩子 → 老師看帳號開頭（501老師）→ 預設 508 */
+// 外校的孩子：班級前面加上學校（東榮 501），登入名單、老師的班級都和北辰的 501 分開
+const PLAIN_SCHOOLS = ["北辰國小", "北港體驗", ""];
 function accClass(a) {
-  if (a.cls) return String(a.cls);
-  if (a.role === "parent") return orgOf(a.child || String(a.name).replace(/家長$/, "")).cls;
-  if (a.role === "teacher") { const m = String(a.name).match(/^(\d{3})/); return m ? m[1] : HOME_CLASS; }
-  return orgOf(a.name).cls;
+  let c;
+  if (a.cls) c = String(a.cls);
+  else if (a.role === "parent") { const ch = accOf(a.child || String(a.name).replace(/家長$/, "")); if (ch.name) return accClass(ch); c = orgOf(a.child || String(a.name).replace(/家長$/, "")).cls; }
+  else if (a.role === "teacher") { const m = String(a.name).match(/^(\d{3})/); c = m ? m[1] : HOME_CLASS; }
+  else c = orgOf(a.name).cls;
+  const sch = String(a.school || "").trim();
+  return PLAIN_SCHOOLS.includes(sch) ? c : schoolShort(sch) + " " + c;
 }
 const byNum = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
 function fillAccounts() {
