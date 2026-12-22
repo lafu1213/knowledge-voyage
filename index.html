@@ -2646,6 +2646,7 @@ function dwOpenNow() {
   return (h.days.includes(d.getDay()) && t >= h.start) || (h.days.includes((d.getDay() + 6) % 7) && t <= h.end);
 }
 // 🧭 寶藏海傳說：把「船」需要的學習成績帶過去（等級、各科答對率），遊戲本身不出題
+const LEGEND_OPEN = false;
 function openLegend() {
   const u = session.user, acc = {};
   (stats.units || []).forEach(x => { const k = balanceSubjOf(x.subject, x.unit); if (!k) return; const a = acc[k] || (acc[k] = { t: 0, c: 0 }); a.t += x.total || 0; a.c += x.correct || 0; });
@@ -7204,7 +7205,8 @@ function toggleBattle() {
 function renderPills() {
   const u = session.user;
   const legendBtn = document.getElementById("legend-portal");
-  if (legendBtn) legendBtn.hidden = !FINAL;
+  // 寶藏海傳說還在試玩：先只開放給老師，正式開放時把 LEGEND_OPEN 改成 true
+  if (legendBtn) legendBtn.hidden = !FINAL || !(LEGEND_OPEN || (session && session.user.role === "teacher"));
   const portal = document.getElementById("dream-portal");
   if (portal) {
     const off = rulesNow().worldOn !== true;
