@@ -658,6 +658,12 @@
   .tq-pill { background: #dc2626 !important; color: #fff !important; animation: tqPulse 1.6s ease-in-out infinite; }
   @keyframes tqPulse { 50% { box-shadow: 0 0 0 6px rgba(220,38,38,.25); } }
   u.typo { text-decoration: none; border-bottom: 3px solid #ef4444; background: rgba(239,68,68,.15); padding: 0 2px; border-radius: 3px; }
+  /* 🧭 寶藏海傳說（左上角） */
+  .legend-portal { position: absolute; left: 12px; top: 12px; z-index: 6; display: flex; flex-direction: column; align-items: center; padding: 6px 12px 7px; border-radius: 18px; border: 2px solid #ffe7a3; font: inherit; cursor: pointer; color: #fff8e6;
+    background: linear-gradient(135deg, #8c2a1e, #c9781f 55%, #e8b64c); box-shadow: 0 6px 18px rgba(201,120,31,.55); animation: dwFloat 3s ease-in-out infinite; animation-delay: -1.5s; }
+  .legend-portal img { width: 40px; height: 40px; border-radius: 50%; margin-bottom: 2px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .legend-portal b { font-size: .86rem; } .legend-portal small { font-size: .68rem; opacity: .92; }
+  @media (max-width: 600px) { .legend-portal { left: 8px; top: 8px; padding: 4px 9px 5px; } .legend-portal img { width: 30px; height: 30px; } .legend-portal b { font-size: .78rem; } }
   /* 🌈 寶藏海異想村 */
   .dream-portal { position: absolute; right: 12px; top: 12px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 14px; border-radius: 18px; border: 2px solid #fff;
     background: linear-gradient(135deg, #f472b6, #a78bfa 45%, #38bdf8); color: #fff; font: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(167,139,250,.55); animation: dwFloat 3s ease-in-out infinite; font-size: 1.5rem; line-height: 1.1; }
@@ -1376,6 +1382,7 @@
           <svg id="map-svg" role="group" aria-label="知識大航海地圖"></svg>
           <div id="avatar-layer"></div>
           <div id="map-toast" class="map-toast" hidden></div>
+          <button id="legend-portal" class="legend-portal" onclick="openLegend()" hidden><img src="legend/img/T02.webp" alt=""><b>寶藏海傳說</b><small>航海冒險</small></button>
           <button id="dream-portal" class="dream-portal" onclick="openDream()" hidden>🌈<b>寶藏海異想村</b><small>蓋自己的家</small></button>
         </div>
       </div>
@@ -2637,6 +2644,14 @@ function dwOpenNow() {
   if (h.start <= h.end) return h.days.includes(d.getDay()) && t >= h.start && t <= h.end;
   // 跨午夜（例如 20:00～01:00）：過了午夜算前一天的時段
   return (h.days.includes(d.getDay()) && t >= h.start) || (h.days.includes((d.getDay() + 6) % 7) && t <= h.end);
+}
+// 🧭 寶藏海傳說：把「船」需要的學習成績帶過去（等級、各科答對率），遊戲本身不出題
+function openLegend() {
+  const u = session.user, acc = {};
+  (stats.units || []).forEach(x => { const k = balanceSubjOf(x.subject, x.unit); if (!k) return; const a = acc[k] || (acc[k] = { t: 0, c: 0 }); a.t += x.total || 0; a.c += x.correct || 0; });
+  const lv = u.role === "student" ? getLevelInfo(stats.score).lv : 1;
+  store("508_LEGEND_PASS", { name: u.name, role: u.role, lv, acc, back: location.pathname + location.search, t: Date.now() });
+  location.href = "legend/";
 }
 async function openDream() {
   if (!session) return;
@@ -7188,6 +7203,8 @@ function toggleBattle() {
 }
 function renderPills() {
   const u = session.user;
+  const legendBtn = document.getElementById("legend-portal");
+  if (legendBtn) legendBtn.hidden = !FINAL;
   const portal = document.getElementById("dream-portal");
   if (portal) {
     const off = rulesNow().worldOn !== true;
