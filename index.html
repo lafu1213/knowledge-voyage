@@ -2651,7 +2651,7 @@ function openLegend() {
   const u = session.user, acc = {};
   (stats.units || []).forEach(x => { const k = balanceSubjOf(x.subject, x.unit); if (!k) return; const a = acc[k] || (acc[k] = { t: 0, c: 0 }); a.t += x.total || 0; a.c += x.correct || 0; });
   const lv = u.role === "student" ? getLevelInfo(stats.score).lv : 1;
-  store("508_LEGEND_PASS", { name: u.name, role: u.role, lv, acc, back: location.pathname + location.search, t: Date.now() });
+  store("508_LEGEND_PASS", { name: u.name, role: u.role, lv, acc, back: location.pathname + location.search, t: Date.now(), token: DEMO ? "" : session.token, api: DEMO ? "" : API_URL });
   location.href = "legend/";
 }
 async function openDream() {

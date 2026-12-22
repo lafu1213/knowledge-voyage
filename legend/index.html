@@ -182,7 +182,15 @@ const SAVE_KEY = "508_LEGEND_SAVE_" + (ME || "guest");
 let S = load(SAVE_KEY, null);
 function fresh() { return { v: 2, hero: "", scene: "title", flags: {}, clues: [], hints: 0, wrong: 0, started: Date.now(), gold: 30, day: 1, hull: 100, found: [], at: "dawn", items: {} }; }
 if (!S) S = fresh();
-function save() { store(SAVE_KEY, S); }
+// 存檔：本機一份，雲端（Google 試算表）一份，換電腦也能接著玩
+let cloudT = null;
+function cloud(op, data) {
+  if (!PASS || !PASS.token || !PASS.api) return Promise.reject(new Error("no cloud"));
+  return fetch(PASS.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: "bridge", op, token: PASS.token }, data)) })
+    .then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || "cloud"); return j; });
+}
+function cloudSave(now) { clearTimeout(cloudT); if (!S.hero) return; const go2 = () => cloud("legendSave", { save: S }).catch(() => {}); if (now) return go2(); cloudT = setTimeout(go2, 2500); }
+function save() { S.ts = Date.now(); store(SAVE_KEY, S); cloudSave(); }
 
 // 船：跟大航海的等級一樣的四種船
 const SHIPS = [
@@ -226,7 +234,7 @@ function hot(x, y, w, h, tag, fn, opt = {}) {
   b.innerHTML = `<span class="tag">${esc(tag)}</span>`; b.onclick = e => { e.stopPropagation(); fn(); };
   stage.appendChild(b); return b;
 }
-function leave() { save(); location.href = BACK; }
+async function leave() { if (S.hero) { S.ts = Date.now(); store(SAVE_KEY, S); await Promise.race([cloudSave(true), wait(2500)]); } location.href = BACK; }
 
 // ── 對話系統 ──
 // line: { w: 角色代號 或 "" 旁白, n: 名字, t: 文字 }
@@ -1225,7 +1233,13 @@ function chapter2End() {
     Object.assign(b.style, { position: "absolute", left: "50%", bottom: "8%", transform: "translateX(-50%)", zIndex: 30 }); stage.appendChild(b);
     return;
   }
-  go("title");
+  // 先看雲端有沒有比較新的存檔（例如在別台電腦玩過）
+  setBg("T01", `<div class="cg-cap">☁️ 正在讀取你的冒險紀錄……</div>`);
+  Promise.race([cloud("legendGet", {}), wait(6000).then(() => { throw new Error("timeout"); })]).then(r => {
+    const c = r.save;
+    if (c && c.hero && (c.ts || 0) > (S.ts || 0)) { S = c; store(SAVE_KEY, S); ensure(); }
+    else if (S.hero && (!c || (S.ts || 0) > (c.ts || 0))) cloudSave(true);
+  }).catch(() => {}).then(() => go("title"));
 })();
 </script>
 </body>
