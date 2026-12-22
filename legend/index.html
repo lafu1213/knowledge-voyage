@@ -101,6 +101,61 @@
   .ship-card { display: flex; gap: 14px; align-items: center; background: #fffaf0; border: 2px solid #c79b4e; border-radius: 12px; padding: 10px; }
   .ship-card .big { font-size: clamp(34px, 6vw, 64px); }
   .bar { height: 10px; background: #e6d3a6; border-radius: 99px; overflow: hidden; margin-top: 4px; } .bar i { display: block; height: 100%; background: linear-gradient(90deg, #2f8f5b, #8fd16a); }
+  /* ── 海圖 ── */
+  .mark { position: absolute; z-index: 6; transform: translate(-50%, -50%); cursor: pointer; white-space: nowrap; font-weight: 900; font-size: clamp(11px, 1.5vw, 17px); padding: 3px 10px; border-radius: 999px; background: linear-gradient(180deg, #fff6d8, #e7c27a); border: 2px solid #7a4d16; color: #3b2412; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+  .mark:hover { filter: brightness(1.1); }
+  .mark.here { background: linear-gradient(180deg, #ffe1a6, #ff9f43); }
+  .mark.lock { background: rgba(40,40,52,.74); color: #e8e8f0; border-color: #8a8a96; font-size: clamp(10px, 1.3vw, 15px); }
+  .mark.new::after { content: "！"; position: absolute; right: -9px; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: #d93a2b; color: #fff; font-size: 13px; display: grid; place-items: center; border: 2px solid #fff; animation: bob 1s ease-in-out infinite; }
+  #shipmark { position: absolute; z-index: 7; width: 7%; transform: translate(-50%, -125%); transition-property: left, top; transition-timing-function: linear; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+  .bobbing { animation: bobS 1.8s ease-in-out infinite; } @keyframes bobS { 50% { margin-top: -0.6%; } }
+  .seapanel { position: absolute; right: 1.2%; top: 11%; z-index: 8; width: 21%; background: linear-gradient(180deg, rgba(251,243,222,.95), rgba(236,215,166,.95)); border: 3px solid #9b6a24; border-radius: 12px; padding: 6px 10px; font-weight: 800; font-size: clamp(10px, 1.35vw, 16px); line-height: 1.65; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+  .seapanel .bar { height: 7px; margin: 0 0 3px; }
+  .seapanel .bar.w i { background: linear-gradient(90deg, #2a78b8, #7cc7f0); } .seapanel .bar.h i { background: linear-gradient(90deg, #a0522d, #e8a15a); }
+  .evcard { position: absolute; left: 50%; top: 5%; transform: translateX(-50%); width: 30%; z-index: 26; border: 4px solid #9b6a24; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.6); background: #fffaf0; animation: fadeIn .4s; }
+  .evcard img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+  .evcard b { display: block; text-align: center; padding: 3px; font-size: clamp(12px, 1.7vw, 19px); color: #6b2a14; }
+  .storm { position: absolute; inset: 0; z-index: 25; background: linear-gradient(180deg, rgba(20,24,40,.85), rgba(40,50,70,.6)); display: grid; place-items: center; font-size: clamp(50px, 10vw, 120px); animation: flash 1.2s ease-in-out infinite; pointer-events: none; }
+  @keyframes flash { 0%, 100% { background-color: rgba(20,24,40,.2); } 8% { background-color: rgba(255,255,255,.35); } }
+  /* ── 海戰 ── */
+  .battle { position: absolute; inset: 0; z-index: 28; overflow: hidden; background: linear-gradient(180deg, #7fb8de 0%, #d8edf5 40%, #2d86ad 41%, #0f4c6e 100%); }
+  .battle .wv { position: absolute; left: -20%; width: 140%; height: 5%; border-radius: 50%; background: rgba(255,255,255,.16); animation: wv 5s ease-in-out infinite; }
+  @keyframes wv { 50% { transform: translateX(6%); } }
+  .bt-ship { position: absolute; bottom: 22%; width: 24%; transition: left .8s, right .8s; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+  .bt-ship.me { left: 6%; } .bt-ship.foe { right: 6%; }
+  .bt-ship.hit { animation: shake .4s; }
+  .bt-ship.sunk { transition: transform 1.2s, opacity 1.2s; transform: translateY(30%) rotate(14deg); opacity: .2; }
+  .bt-hud { position: absolute; left: 2%; right: 2%; top: 3%; display: flex; gap: 2%; align-items: flex-start; z-index: 3; }
+  .bt-side { flex: 1; background: rgba(251,243,222,.94); border: 3px solid #9b6a24; border-radius: 12px; padding: 4px 10px; font-weight: 900; font-size: clamp(11px, 1.5vw, 17px); }
+  .hpbar { height: 12px; background: rgba(91,42,26,.2); border-radius: 99px; overflow: hidden; margin: 3px 0; } .hpbar i { display: block; height: 100%; background: linear-gradient(90deg, #2f8f5b, #8fd16a); transition: width .4s; } .hpbar.foe i { background: linear-gradient(90deg, #b13a2e, #f08a5d); }
+  .bt-mid { flex: 0 0 24%; text-align: center; background: rgba(20,34,48,.86); color: #ffeec2; border: 2px solid var(--gold); border-radius: 12px; padding: 4px; font-weight: 900; font-size: clamp(10px, 1.35vw, 15px); line-height: 1.5; }
+  .bt-log { position: absolute; left: 3%; right: 3%; bottom: 14%; z-index: 3; text-align: center; color: #fff8e6; font-weight: 900; font-size: clamp(12px, 1.8vw, 20px); text-shadow: 0 2px 4px #000, 0 0 8px #000; min-height: 2.6em; line-height: 1.3; }
+  .bt-cmd { position: absolute; left: 1%; right: 1%; bottom: 2.5%; z-index: 4; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .bt-cmd .btn { font-size: clamp(11px, 1.6vw, 18px); padding: 5px 10px; }
+  .ball { position: absolute; z-index: 5; width: 1.6%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #777, #111); transition: left .55s linear, top .55s linear; animation: arc .55s ease-in-out; }
+  @keyframes arc { 50% { margin-top: -6%; } }
+  .fx { position: absolute; z-index: 6; font-size: clamp(26px, 4.5vw, 54px); transform: translate(-50%, -50%); animation: fxpop .8s forwards; pointer-events: none; }
+  @keyframes fxpop { from { opacity: 1; transform: translate(-50%, -50%) scale(.6); } to { opacity: 0; transform: translate(-50%, -110%) scale(1.3); } }
+  .duel { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: clamp(14px, 2.2vw, 24px); font-weight: 900; }
+  .moves { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .moves .btn { font-size: clamp(15px, 2.2vw, 24px); padding: 10px 16px; min-width: 26%; }
+  .tell { background: #2a1a0c; color: #ffeec2; border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-weight: 800; }
+  /* ── 洋流迷宮 ── */
+  .maze { position: absolute; left: 44%; top: 55%; transform: translate(-50%, -50%); width: 58%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; z-index: 8; padding: 7px; background: rgba(8,40,66,.65); border: 3px solid #9b6a24; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .tile { aspect-ratio: 1; border-radius: 8px; background: rgba(140,215,240,.25); position: relative; display: grid; place-items: center; font-size: clamp(14px, 2.4vw, 30px); color: #e8fbff; cursor: pointer; overflow: hidden; font-weight: 900; }
+  .tile.coral { background: radial-gradient(circle at 30% 30%, #ffc2cf, #e86a8a 60%, #a83a5e); box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); cursor: default; }
+  .tile.cur { background: rgba(50,160,215,.5); }
+  .tile.cur span { display: block; animation: flow 1.1s linear infinite; }
+  @keyframes flow { from { transform: translate(calc(var(--dx) * -35%), calc(var(--dy) * -35%)); opacity: .25; } to { transform: translate(calc(var(--dx) * 35%), calc(var(--dy) * 35%)); opacity: 1; } }
+  .tile.goal { background: radial-gradient(circle, #fff6c8, #f5c96a); }
+  .tile img.boat { position: absolute; width: 86%; z-index: 2; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .pad { position: absolute; right: 2%; bottom: 5%; z-index: 9; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 15%; }
+  .pad .btn { padding: 6px 0; font-size: clamp(14px, 2.2vw, 24px); }
+  /* 碎片 */
+  .frag { position: absolute; inset: 0; z-index: 25; background: radial-gradient(ellipse at center, #1d5272 0%, #06202f 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2%; }
+  .frag .paper { width: 26%; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #f6e3b4, #d9b878); clip-path: polygon(4% 8%, 30% 0, 62% 6%, 100% 2%, 94% 40%, 100% 78%, 70% 100%, 34% 94%, 0 100%, 6% 56%); display: grid; place-items: center; font-size: clamp(30px, 6vw, 70px); box-shadow: 0 0 60px rgba(255,220,140,.9); animation: glow 2s ease-in-out infinite; }
+  @keyframes glow { 50% { filter: drop-shadow(0 0 22px rgba(255,230,150,.95)); transform: scale(1.04); } }
+  .shell-hl { background: rgba(255,240,180,.35) !important; box-shadow: 0 0 0 3px #ffe7a3, 0 0 24px #ffd36b !important; }
 </style>
 </head>
 <body>
@@ -125,7 +180,7 @@ const ME = PASS && PASS.name ? PASS.name : "";
 const MY = ME ? ME.replace(/^[^\u4e00-\u9fff]*\d+/, "").replace(/家長$/, "") || ME : "小船長";
 const SAVE_KEY = "508_LEGEND_SAVE_" + (ME || "guest");
 let S = load(SAVE_KEY, null);
-function fresh() { return { v: 1, hero: "", scene: "title", flags: {}, clues: [], hints: 0, wrong: 0, started: Date.now() }; }
+function fresh() { return { v: 2, hero: "", scene: "title", flags: {}, clues: [], hints: 0, wrong: 0, started: Date.now(), gold: 30, day: 1, hull: 100, found: [], at: "dawn", items: {} }; }
 if (!S) S = fresh();
 function save() { store(SAVE_KEY, S); }
 
@@ -139,8 +194,8 @@ const SHIPS = [
 // 航海士：各科答對率 70%、至少答 30 題就會出現在酒館
 const CREW = [
   { id: "feng", name: "阿風", role: "航海長", subj: "數學", img: "C04", skill: "看懂風向、算出捷徑", hint: "數字和規律" },
-  { id: "xia", name: "小夏", role: "談判官", subj: "國語", img: "", skill: "說服對手、聽出話裡的破綻", hint: "字面上的意思" },
-  { id: "cao", name: "草草", role: "船醫", subj: "自然", img: "", skill: "治療船員、認識動植物", hint: "觀察生物和天氣" },
+  { id: "xia", name: "小夏", role: "談判官", subj: "國語", img: "C05", skill: "說服對手、聽出話裡的破綻", hint: "字面上的意思" },
+  { id: "cao", name: "草草", role: "船醫", subj: "自然", img: "C06", skill: "治療船員、認識動植物", hint: "觀察生物和天氣" },
   { id: "mo", name: "墨爺", role: "製圖師", subj: "社會", img: "", skill: "畫地圖、找到隱藏的島", hint: "地圖和方位" },
   { id: "leo", name: "里歐", role: "通譯", subj: "英語", img: "", skill: "和外國港口做生意", hint: "外國的線索" }
 ];
@@ -179,7 +234,10 @@ const CAST = {
   hero: () => ({ n: MY, img: S.hero === "girl" ? "C02" : "C01" }),
   grandpa: { n: "林海天爺爺", img: "C03" }, jen: { n: "珍姨（酒館老闆娘）", img: "C16" },
   baker: { n: "胖胖麵包師", img: "C19" }, fisher: { n: "懶洋洋漁夫", img: "C20" }, boy: { n: "港口小弟", img: "C21" },
-  goon: { n: "黑帆小嘍囉", img: "C25" }, feng: { n: "阿風（航海長）", img: "C04" }, post: { n: "郵差", img: "C14" }
+  goon: { n: "黑帆小嘍囉", img: "C25" }, feng: { n: "阿風（航海長）", img: "C04" }, post: { n: "郵差", img: "C14" },
+  xia: { n: "小夏（談判官）", img: "C05" }, cao: { n: "草草（船醫）", img: "C06" }, mo: { n: "墨爺（製圖師）", img: "" }, leo: { n: "里歐（通譯）", img: "" },
+  barlo: { n: "黑帆船長 巴洛", img: "C11" }, princess: { n: "珊娜公主", img: "C10" }, butler: { n: "八爪管家", img: "C22" }, witch: { n: "海巫 紫藻婆婆", img: "C23" },
+  crab: { n: "寄居蟹老闆 卡卡", img: "C24" }, lulu: { n: "人魚商人 露露", img: "" }, abu: { n: "見習水手 阿布", img: "" }, fog: { n: "霧之民", img: "" }
 };
 let typing = null;
 function say(lines, done) {
@@ -229,14 +287,17 @@ function openNotebook(pickFor) {
   const v = document.createElement("div"); v.className = "veil";
   v.innerHTML = `<div class="panel"><button class="btn red x" data-x>✕</button><h2>📒 線索筆記本</h2>
     ${S.clues.length ? `<ul class="notebook">${S.clues.map(id => `<li>${esc(CLUES[id].t)}<small>${esc(CLUES[id].d)}</small></li>`).join("")}</ul>` : `<p>還沒有找到任何線索。點畫面上閃閃發亮的地方調查看看！</p>`}
-    <p style="opacity:.75">💡 提示次數：${Math.max(0, hintMax() - S.hints)} / ${hintMax()}（每多一位航海士，就多一次提示）</p></div>`;
+    <p style="opacity:.75">💡 提示次數：${Math.max(0, hintMax() - S.hints)} / ${hintMax()}（每多一位航海士，就多一次提示）</p>
+    <h2 style="margin-top:12px">📖 發現物圖鑑（${(S.found || []).length} / ${Object.keys(DISC).length}）</h2>
+    <div class="cards">${Object.entries(DISC).map(([k, d]) => (S.found || []).includes(k) ? `<div class="card"><img src="${img(k)}" alt=""><div><b>${esc(d.n)}</b>${esc(d.d)}</div></div>` : `<div class="card off"><div style="font-size:32px">❔</div><div><b>？？？</b>${esc(d.where)}</div></div>`).join("")}</div></div>`;
   v.onclick = e => { if (e.target === v || e.target.dataset.x != null) v.remove(); };
   stage.appendChild(v);
 }
 function useHint(lines) {
   if (S.hints >= hintMax()) { toast("💡 提示用完了！回大航海把各科練好，招募更多航海士就有更多提示。", 3200); return; }
   S.hints++; save();
-  const crew = myCrew(), who = S.hints === 1 || !crew.length ? "grandpa" : (crew[(S.hints - 2) % crew.length].id === "feng" ? "feng" : "grandpa");
+  const crew = myCrew(), c = S.hints === 1 || !crew.length ? null : crew[(S.hints - 2) % crew.length];
+  const who = c && CAST[c.id] && CAST[c.id].img ? c.id : "grandpa";
   say([{ w: who, t: lines[Math.min(S.hints - 1, lines.length - 1)] }]);
 }
 
@@ -250,8 +311,10 @@ function openShip() {
       ${next ? `<p>⬆️ 大航海再升到 <b>Lv.${next.lv}</b>，就能換成 <b>${next.icon} ${esc(next.name)}</b>，去更遠的海！</p>` : `<p>🌟 已經是最強的船了！</p>`}</div></div>
     <h2 style="margin-top:14px">🍺 航海士</h2><p>在大航海把某一科練到答對率 ${NEED_ACC}%（至少 ${NEED_N} 題），那一科的航海士就會加入你的船。</p>
     <div class="cards">${CREW.map(c => { const st = crewState(c); return `<div class="card ${st.on ? "" : "off"}">${c.img ? `<img src="${img(c.img)}" alt="">` : `<div style="font-size:32px">❔</div>`}<div><b>${esc(c.name)}・${esc(c.role)}</b>${esc(c.subj)}：${st.n ? st.pct + "%（" + st.n + " 題）" : "還沒練習"}<br>${st.on ? "✅ 已加入：" + esc(c.skill) : "🔒 " + esc(c.subj) + "答對率 " + NEED_ACC + "%"}</div></div>`; }).join("")}</div>
+    ${S.flags.ch1 ? `<h2 style="margin-top:14px">🧰 補給</h2><p>💰 金幣 ${S.gold}・🍞 糧食 ${S.food}/${supplyMax()}・💧 淡水 ${S.water}/${supplyMax()}・🛠️ 船身 ${S.hull}%${S.flags.abu ? "・👦 見習水手阿布（大砲 +3）" : ""}</p>
+      ${PLACES[S.at] && PLACES[S.at].port && /^(port|coralport)$/.test(S.scene) ? `<div class="row"><button class="btn gold" data-r>🔧 修船＋補滿糧食和淡水（免費）</button></div>` : `<p style="opacity:.75">（到有造船廠的港口，就能免費修船和補給）</p>`}` : ""}
     ${PASS ? "" : `<p style="color:#8c2a1e">（從知識大航海首頁左上角進來，才會帶入你的學習成績喔！）</p>`}</div>`;
-  v.onclick = e => { if (e.target === v || e.target.dataset.x != null) v.remove(); };
+  v.onclick = e => { if (e.target === v || e.target.dataset.x != null) v.remove(); if (e.target.dataset.r != null) { v.remove(); resupply(); } };
   stage.appendChild(v);
 }
 
@@ -262,7 +325,7 @@ const SCENES = {};
 function go(name) { S.scene = name; save(); SCENES[name](); }
 
 SCENES.title = () => {
-  setBg("T01", `<div class="title-wrap"><div class="logo">寶藏海傳說</div><div class="sub">第一章〈爺爺的羅盤〉</div></div>
+  setBg("T01", `<div class="title-wrap"><div class="logo">寶藏海傳說</div><div class="sub">${S.flags.ch2 ? "第二章完・第三章即將開放" : S.flags.ch1 ? "第二章〈失去聲音的公主〉" : "第一章〈爺爺的羅盤〉"}</div></div>
     <div class="title-btns">${S.hero && S.scene !== "title" ? "" : ""}</div>`);
   const b = stage.querySelector(".title-btns");
   const started = S.hero && S.flags.started;
@@ -278,7 +341,7 @@ function pickHero() {
   const v = document.createElement("div"); v.className = "veil";
   v.innerHTML = `<div class="panel" style="width:min(70%,640px)"><h2>選擇你的樣子</h2><p>故事的主角就是你：<b>${esc(MY)}</b>！</p>
     <div class="hero-pick"><div class="card pick" data-h="boy"><img src="${img("C01")}" alt=""><b>藍頭巾</b></div><div class="card pick" data-h="girl"><img src="${img("C02")}" alt=""><b>紅頭巾</b></div></div></div>`;
-  v.querySelectorAll("[data-h]").forEach(c => c.onclick = () => { S = fresh(); S.hero = c.dataset.h; S.flags.started = 1; save(); v.remove(); go("prologue"); });
+  v.querySelectorAll("[data-h]").forEach(c => c.onclick = () => { S = fresh(); S.hero = c.dataset.h; S.flags.started = 1; ensure(); save(); v.remove(); go("prologue"); });
   stage.appendChild(v);
 }
 
@@ -335,17 +398,19 @@ function chestOpened() {
   ], () => { S.flags.compass = 1; go("port"); });
 }
 
+// 港口招牌
+function sign(x, y, label, sub, fn, cls = "") { const s = document.createElement("div"); s.className = "sign " + cls; s.style.left = x + "%"; s.style.top = y + "%"; s.innerHTML = `<div class="rope"></div><div class="board">${label}${sub ? `<small>${sub}</small>` : ""}</div>`; s.onclick = fn; stage.appendChild(s); return s; }
 // 港口
 SCENES.port = () => {
-  S.flags.resume = "port"; save();
+  S.flags.resume = "port"; S.at = "dawn"; save();
   setBg("P01"); topbar("晨曦港");
-  const sign = (x, y, label, sub, fn, cls = "") => { const s = document.createElement("div"); s.className = "sign " + cls; s.style.left = x + "%"; s.style.top = y + "%"; s.innerHTML = `<div class="rope"></div><div class="board">${label}${sub ? `<small>${sub}</small>` : ""}</div>`; s.onclick = fn; stage.appendChild(s); };
   const caseOn = S.flags.metJen && !S.flags.caseSolved;
   sign(3, 34, "🍺 酒館", "珍姨的店", () => go("tavern"), S.flags.metJen ? "" : "new");
   sign(20, 52, "⛲ 港口廣場", caseOn ? "去調查！" : "", () => S.flags.metJen ? go("square") : toast("先去酒館找珍姨問問看吧！"), caseOn ? "new" : "");
-  sign(38, 16, "⚓ 造船廠", "我的船", openShip);
+  sign(38, 16, "⚓ 造船廠", S.flags.ch1 ? "修船・補給" : "我的船", openShip);
   sign(55, 38, "💰 交易所", "第二版開放", () => toast("💰 交易所正在整修，第二版開放！"), "locked");
-  sign(72, 60, "🗼 出航：燈塔島", S.flags.caseSolved ? "出發！" : "🔒", () => S.flags.caseSolved ? go("lighthouse") : toast("黑帆海盜在附近打轉……先在港口查清楚是誰洩漏了羅盤的消息！"), S.flags.caseSolved ? (S.flags.lighthouse ? "" : "new") : "locked");
+  if (S.flags.ch1) sign(72, 60, "🗺️ 出航", "打開海圖", () => go("chart"), S.flags.ch2 ? "" : "new");
+  else sign(72, 60, "🗼 出航：燈塔島", S.flags.caseSolved ? "出發！" : "🔒", () => S.flags.caseSolved ? go("lighthouse") : toast("黑帆海盜在附近打轉……先在港口查清楚是誰洩漏了羅盤的消息！"), S.flags.caseSolved ? (S.flags.lighthouse ? "" : "new") : "locked");
   if (!S.flags.portIntro) { S.flags.portIntro = 1; save(); say([{ w: "hero", t: "這就是晨曦港。點一點掛著的招牌，就能到各個地方去。" }]); }
 };
 
@@ -363,7 +428,7 @@ SCENES.tavern = () => {
     } else if (!S.flags.caseSolved) {
       say([{ w: "jen", t: "麵包師一早六點就把麵包送來我這裡了，這我可以作證。其他兩個人嘛……你自己去查吧！" }], () => addClue("bakerAlibi"));
     } else {
-      say([{ w: "jen", t: "真了不起！要去燈塔島的話，路上小心黑帆的人。" }, ...crewTalk()]);
+      say(S.flags.ch1 ? [{ w: "jen", t: S.flags.ch2 ? "聽說你在珊瑚港大顯身手！整個港口都在講你的故事呢。" : "聽說南邊珊瑚港的魚群全都迷路了，好像是人魚公主出了什麼事……出航前記得到造船廠補滿糧食和淡水！" }, ...crewTalk()] : [{ w: "jen", t: "真了不起！要去燈塔島的話，路上小心黑帆的人。" }, ...crewTalk()]);
     }
   };
   hot(80, 26, 15, 40, "珍姨", talk);
@@ -470,6 +535,11 @@ function judge(who, clue) {
 // 燈塔
 SCENES.lighthouse = () => {
   S.flags.resume = "lighthouse"; save();
+  if (S.flags.lampsDone) {
+    S.at = "light"; setBg("P02"); topbar("燈塔島");
+    sign(70, 55, "🗺️ 出航", "打開海圖", () => go("chart"));
+    return say([{ t: "老燈塔靜靜守著大海。四盞燈一到晚上就會亮起來，替來往的船指路。" }]);
+  }
   if (!S.flags.lighthouse) {
     setBg("P02");
     return say([{ t: "黃昏時，小舢舨終於靠上了燈塔島。紅白相間的老燈塔孤零零地站在岩石上。" }, { w: "hero", t: "爺爺說的海圖碎片，就藏在這裡嗎？上去看看！" }], () => { S.flags.lighthouse = 1; save(); go("lamproom"); });
@@ -518,14 +588,636 @@ function chapterEnd() {
   const v = document.createElement("div"); v.className = "veil"; v.style.background = "rgba(5,12,20,.35)";
   v.innerHTML = `<div class="panel" style="width:min(70%,620px); text-align:center"><h2>🧭 冒險紀錄</h2>
     <p>🗺️ 海圖碎片：1 / 5</p><p>📒 線索：${S.clues.length} 條</p><p>💡 用了提示：${S.hints} 次${S.hints === 0 ? "（不看提示就破關，太厲害了！）" : ""}</p><p>❌ 猜錯：${S.wrong} 次</p>
-    <p style="margin-top:12px">第二章〈失去聲音的公主〉：珊瑚迷宮即將開放！<br>到時候需要更多航海士幫忙解謎，記得回大航海把各科練好喔！</p>
+    <p style="margin-top:12px">🌊 第二章〈失去聲音的公主〉開放了！<br>回晨曦港，點「🗺️ 出航」打開爺爺的海圖，往南方的珊瑚港前進！</p>
     <div class="row" style="justify-content:center"><button class="btn gold" data-p>⚓ 回晨曦港</button><button class="btn red" data-b>↩ 回知識大航海</button></div></div>`;
   v.querySelector("[data-p]").onclick = () => go("port"); v.querySelector("[data-b]").onclick = leave;
   stage.appendChild(v);
 }
 
+// =====================================================================
+// 第二章：海圖航行・海上事件・海戰・珊瑚迷宮
+// =====================================================================
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const sayP = lines => new Promise(r => say(lines, r));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function tier() { return Math.max(0, SHIPS.indexOf(myShip())); }
+function supplyMax() { return 6 + 4 * tier(); }
+function hasCrew(id) { return myCrew().some(c => c.id === id); }
+const SHIP_IMG = ["S01", "S02", "S03", "S04"];
+function ensure() {
+  if (S.gold == null) S.gold = 30; if (S.day == null) S.day = 1; if (S.hull == null) S.hull = 100;
+  if (!S.found) S.found = []; if (!S.at) S.at = "dawn"; if (!S.items) S.items = {};
+  if (S.food == null) S.food = supplyMax(); if (S.water == null) S.water = supplyMax();
+}
+function resupply() {
+  S.food = supplyMax(); S.water = supplyMax(); S.hull = 100; save();
+  say([{ t: "港口的人幫你把糧食和淡水裝得滿滿的，船身的破洞也補好了！" }]);
+}
+// 發現物圖鑑
+const DISC = {
+  D04: { n: "飛魚", d: "胸鰭又大又長，像翅膀一樣張開，能在海面上滑翔好幾十公尺，躲開大魚。", where: "在晨曦群島附近的海上……" },
+  D06: { n: "海豚群", d: "海豚是哺乳類，用肺呼吸，喜歡成群跟著船頭的浪花游泳。", where: "在溫暖的海上，常常跟著船……" }
+};
+function addFound(k) { if (!S.found.includes(k)) { S.found.push(k); save(); toast(`📖 新的發現物：<b>${esc(DISC[k].n)}</b>`); } }
+
+// ── 海圖 ──
+const PLACES = {
+  dawn: { n: "晨曦港", x: 15, y: 65, scene: "port", port: 1 },
+  light: { n: "燈塔島", x: 24, y: 53, scene: "lighthouse" },
+  island: { n: "無人島", x: 24, y: 81, scene: "island", hidden: () => !S.flags.bottle },
+  coral: { n: "珊瑚港", x: 37, y: 60, scene: "coralport", port: 1 }
+};
+const ROUTE = { "dawn-light": 1, "dawn-island": 2, "coral-dawn": 3, "coral-light": 2, "coral-island": 2, "island-light": 2 };
+const LOCKED_SEAS = [["霧鎖海峽", 47, 41, 20], ["風暴之角", 83, 47, 20], ["冰晶北洋", 22, 26, 60], ["熔岩火島", 74, 75, 60], ["天鯨之海", 50, 12, 120]];
+function days(a, b) { const d = ROUTE[[a, b].sort().join("-")] || 2; return hasCrew("feng") ? Math.max(1, d - 1) : d; }
+function seaPanel() {
+  const mx = supplyMax(), pc = (v, m) => Math.max(0, Math.min(100, Math.round(v / m * 100)));
+  return `📅 第 ${S.day} 天・💰 ${S.gold}<br>🍞 糧食 ${S.food}/${mx}<div class="bar"><i style="width:${pc(S.food, mx)}%"></i></div>
+    💧 淡水 ${S.water}/${mx}<div class="bar w"><i style="width:${pc(S.water, mx)}%"></i></div>
+    🛠️ 船身 ${S.hull}%<div class="bar h"><i style="width:${S.hull}%"></i></div>
+    🧭 航海士 ${myCrew().length} 位${S.flags.abu ? "＋阿布" : ""}`;
+}
+function mark(x, y, html, cls, fn) { const m = document.createElement("div"); m.className = "mark " + (cls || ""); m.style.left = x + "%"; m.style.top = y + "%"; m.innerHTML = html; m.onclick = e => { e.stopPropagation(); fn(); }; stage.appendChild(m); return m; }
+SCENES.chart = () => {
+  ensure(); S.flags.resume = "chart"; save();
+  setBg("M01"); topbar("寶藏海・海圖");
+  const p = document.createElement("div"); p.className = "seapanel"; p.id = "seapanel"; p.innerHTML = seaPanel(); stage.appendChild(p);
+  LOCKED_SEAS.forEach(([n, x, y, lv]) => mark(x, y, "🔒 " + n, "lock", () => toast(myLv() < lv ? `🔒 ${n}：要有 <b>${SHIPS.find(s => s.lv === lv).name}</b>（大航海 Lv.${lv}）才進得去！<br>回大航海努力升級吧！` : `🌫️ 你的船已經能去${n}了！這片海的故事，下一版開放。`, 3400)));
+  Object.entries(PLACES).forEach(([k, P]) => {
+    if (P.hidden && P.hidden()) return;
+    const here = k === S.at, isNew = k === "coral" && !S.flags.coralIntro || k === "island" && !S.flags.abu;
+    mark(P.x, P.y, (here ? "📍 " : "⚓ ") + P.n + (here ? "（在這裡）" : ""), here ? "here" : isNew ? "new" : "", () => here ? go(P.scene) : planTrip(k));
+  });
+  const sh = document.createElement("img"); sh.id = "shipmark"; sh.className = "bobbing"; sh.src = img(SHIP_IMG[tier()]); sh.alt = "";
+  sh.style.left = PLACES[S.at].x + "%"; sh.style.top = PLACES[S.at].y + "%"; stage.appendChild(sh);
+  if (!S.flags.chartIntro) {
+    S.flags.chartIntro = 1; save();
+    say([{ w: "hero", t: "這就是爺爺的海圖！羅盤的指針，正指著南方的珊瑚港。" }, { t: "點港口或島嶼就能出航。每航行一天，會用掉一份糧食和一份淡水。" }, { t: "畫著鎖頭的海域，要更大的船才去得了——在大航海升級，船就會跟著變大！" }]);
+  }
+};
+function planTrip(to) {
+  const d = days(S.at, to), P = PLACES[to];
+  if (S.food < d || S.water < d) return say([{ t: `去${P.n}要航行 ${d} 天，可是糧食或淡水不夠了！` }, { t: "先回有造船廠的港口（晨曦港、珊瑚港）補給吧。" }]);
+  if (S.hull < 25) return say([{ t: "船身破破爛爛的，這樣出海太危險了！先到港口的造船廠修船吧。" }]);
+  const v = document.createElement("div"); v.className = "veil";
+  v.innerHTML = `<div class="panel" style="width:min(70%,560px); text-align:center"><h2>⛵ 前往${esc(P.n)}？</h2>
+    <p>航程 ${d} 天${hasCrew("feng") ? "（航海長阿風算出了捷徑，少走 1 天！）" : ""}<br>會用掉 🍞 ${d} 份糧食、💧 ${d} 份淡水</p>
+    <div class="row" style="justify-content:center"><button class="btn gold" data-go>⚓ 出航！</button><button class="btn red" data-x>取消</button></div></div>`;
+  v.onclick = e => { if (e.target === v || e.target.dataset.x != null) v.remove(); if (e.target.dataset.go != null) { v.remove(); sail(to, d); } };
+  stage.appendChild(v);
+}
+async function sail(to, d) {
+  const from = S.at, A = PLACES[from], B = PLACES[to], sh = $("#shipmark");
+  stage.querySelectorAll(".mark,.topbar").forEach(e => e.style.pointerEvents = "none");
+  const evs = tripEvents(from, to), n = evs.length + 1;
+  const panel = () => { const p = $("#seapanel"); if (p) p.innerHTML = seaPanel(); };
+  let usedDays = 0;
+  for (let i = 1; i <= n; i++) {
+    const f = i / n, dd = Math.round(d * f) - usedDays; usedDays += dd;
+    S.day += dd; S.food = Math.max(0, S.food - dd); S.water = Math.max(0, S.water - dd); save(); panel();
+    sh.style.transitionDuration = (1500 * d / n) + "ms";
+    sh.style.left = (A.x + (B.x - A.x) * f) + "%"; sh.style.top = (A.y + (B.y - A.y) * f) + "%";
+    await wait(1500 * d / n + 80);
+    if (i < n) {
+      const r = await evs[i - 1]();
+      panel();
+      if (r === "abort") { S.at = from === "island" ? "dawn" : from; save(); await sayP([{ t: `你只好掉頭，狼狽地回到${PLACES[S.at].n}……` }]); return go(PLACES[S.at].scene); }
+    }
+  }
+  S.at = to; save(); go(B.scene);
+}
+function tripEvents(from, to) {
+  if (to === "coral" && !S.flags.battle1) return [evFlyingFish, evPirate1];
+  const ev = [];
+  if (S.flags.battle1 && !S.flags.bottle) ev.push(evBottle);
+  const r = Math.random();
+  if (r < .2) ev.push(evDolphin); else if (r < .35) ev.push(evFlyingFish); else if (r < .5) ev.push(evStorm); else if (r < .65 && S.flags.battle1) ev.push(evPirate);
+  return ev;
+}
+function evCard(code, title) { const c = document.createElement("div"); c.className = "evcard"; c.innerHTML = `<img src="${img(code)}" alt=""><b>${esc(title)}</b>`; stage.appendChild(c); return c; }
+async function evFlyingFish() {
+  const c = evCard("D04", "海上奇景：飛魚");
+  const gain = Math.min(2, supplyMax() - S.food); S.food += Math.max(0, gain);
+  await sayP([{ t: "一群飛魚從浪花裡竄了出來，張開大大的胸鰭，在空中滑翔好遠好遠！" }, { t: `有幾條飛魚「啪」地掉到甲板上……今晚加菜！${gain > 0 ? `（🍞 糧食 +${gain}）` : ""}` },
+    ...(hasCrew("cao") ? [{ w: "cao", t: "飛魚的胸鰭很大，像翅膀一樣。牠們是為了躲開追捕的大魚才飛起來的喔！" }] : [])]);
+  c.remove(); addFound("D04");
+}
+async function evDolphin() {
+  const c = evCard("D06", "海上奇景：海豚群");
+  await sayP([{ t: "一群海豚在船邊跳來跳去，好像在比賽誰跳得最高！" }, { t: "船員們都跑到甲板上歡呼，大家的心情一下子變好了。" }]);
+  c.remove(); addFound("D06");
+}
+async function evStorm() {
+  const st = document.createElement("div"); st.className = "storm"; st.textContent = "⛈️"; stage.appendChild(st);
+  if (hasCrew("feng")) { await sayP([{ t: "天空突然變黑，遠方捲起了暴風雨！" }, { w: "feng", t: "風向往東偏了二十度……往西繞過去，就能避開暴風圈。相信我，數字不會說謊！" }, { t: "阿風帶著船繞了一個彎，平安避開了暴風雨。" }]); }
+  else { S.hull = Math.max(20, S.hull - 15); save(); await sayP([{ t: "天空突然變黑，暴風雨轟隆隆地打過來！" }, { t: "大浪一波接一波打上甲板……船身受損了！（🛠️ 船身 −15%）" }, { t: "（如果船上有數學島的航海長阿風，他就能算出避開暴風雨的路線。）" }]); }
+  st.remove();
+}
+async function evBottle() {
+  await sayP([{ t: "海面上漂來一個玻璃瓶，裡面塞著一張紙條。" }, { t: "「救命！我的船撞上礁石，被困在晨曦群島南邊的無人島上。看到的人請來救我！——見習水手 阿布」" }, { w: "hero", t: "有人需要幫忙！海圖上……出現了一座「無人島」！" }]);
+  S.flags.bottle = 1; save();
+}
+async function evPirate1() {
+  await sayP([{ t: "前方的海面上，出現了一面熟悉的破黑帆！" }, { w: "goon", t: "嘿嘿嘿，又是你這小鬼！上次在港口讓你跑了，這次在海上看你往哪逃！" }, { w: "hero", t: "躲不掉了……只能跟他拚了！" },
+    { t: "【海戰教學】距離越遠，砲彈越不容易打中；靠近一點，命中率就會變高。" }, { t: "順風的時候，移動船一定成功；兩艘船貼在一起時，還可以「接舷」跳上對方的船，用白刃戰決勝負！" }]);
+  let r;
+  while ((r = await battle({ name: "黑帆小嘍囉的破帆船", img: "S05", hp: 45, atk: [4, 7], tutorial: 1 })) === "lose") {
+    S.hull = 100; await sayP([{ t: "小舢舨被打得東倒西歪……你咬著牙重新掌舵！（再來一次！）" }]);
+  }
+  S.gold += 30; S.flags.battle1 = 1; save();
+  await sayP([{ w: "goon", t: "哇啊啊——撤退！撤退！我、我要去跟船長告狀！" }, { t: "你從破帆船上撿到 30 枚金幣！（💰 +30）" },
+    { t: "……遠方，一艘巨大的黑帆旗艦上，有人放下了望遠鏡。" }, { w: "barlo", t: "哼，有意思的小鬼。林海天的孫子嗎……我們很快就會再見面的。" }]);
+}
+async function evPirate() {
+  const t = tier();
+  await sayP([{ t: "一艘黑帆巡邏船擋住了去路！" }, { w: "goon", t: "留下買路錢，就放你過去！" }]);
+  const r = await battle({ name: "黑帆巡邏船", img: "S05", hp: 50 + 12 * t, atk: [5 + 2 * t, 8 + 3 * t] });
+  if (r === "lose") { const lost = Math.floor(S.gold / 2); S.gold -= lost; S.hull = 30; save(); await sayP([{ t: `船被打得破破爛爛，海盜搶走了 ${lost} 枚金幣……` }, { t: "（海戰輸了只會損失遊戲裡的金幣，大航海的成績不會受影響。）" }]); return "abort"; }
+  const g = rnd(20, 35); S.gold += g; save(); await sayP([{ t: `打退了海盜！撿到 ${g} 枚金幣。（💰 +${g}）` }]);
+}
+
+// ── 海戰 ──
+// 回合制：開砲／靠近／拉開／閃避／航海士技能；距離 0 近、1 中、2 遠；貼近時可接舷白刃戰
+function battle(o) {
+  return new Promise(res => {
+    const sh = myShip(), maxHp = sh.hp, crew = myCrew();
+    let hp = Math.max(1, Math.round(maxHp * S.hull / 100)), ehp = o.hp, dist = 2, wind = Math.random() < .5;
+    let dodge = 0, edodge = 0, sure = 0, reveal = 0, confuse = 0, eskip = 0, busy = 0, over = 0, eNext = null;
+    const used = {};
+    const L = document.createElement("div"); L.className = "battle";
+    L.innerHTML = `<i class="wv" style="top:48%"></i><i class="wv" style="top:62%;animation-delay:-1.5s"></i><i class="wv" style="top:78%;animation-delay:-3s"></i>
+      <div class="bt-hud"><div class="bt-side"><b>${sh.icon} ${esc(sh.name)}</b><div class="hpbar"><i id="bhp"></i></div><span id="bhpt"></span></div>
+      <div class="bt-mid" id="bmid"></div>
+      <div class="bt-side" style="text-align:right"><b>☠️ ${esc(o.name)}</b><div class="hpbar foe"><i id="behp"></i></div><span id="behpt"></span></div></div>
+      <img class="bt-ship me bobbing" id="bme" src="${img(SHIP_IMG[tier()])}" alt="">
+      <img class="bt-ship foe bobbing" id="bfoe" src="${img(o.img)}" alt="" style="animation-delay:-.9s;${o.filter || ""}">
+      <div class="bt-log" id="blog"></div><div class="bt-cmd" id="bcmd"></div>`;
+    stage.appendChild(L);
+    const q = s => L.querySelector(s), log = t => { q("#blog").innerHTML = t; };
+    const DN = ["近（可以接舷！）", "中", "遠"];
+    function place() { q("#bme").style.left = (6 + (2 - dist) * 11) + "%"; q("#bfoe").style.right = (6 + (2 - dist) * 11) + "%"; }
+    function hud() {
+      q("#bhp").style.width = Math.max(0, hp / maxHp * 100) + "%"; q("#bhpt").textContent = `船身 ${Math.max(0, hp)} / ${maxHp}`;
+      q("#behp").style.width = Math.max(0, ehp / o.hp * 100) + "%"; q("#behpt").textContent = `船身 ${Math.max(0, ehp)} / ${o.hp}`;
+      q("#bmid").innerHTML = `🌬️ ${wind ? "順風" : "逆風"}<br>📏 距離：${DN[dist]}${reveal && eNext ? `<br>🔍 墨爺看穿：對方要「${{ fire: "開砲", approach: "靠近", dodge: "閃避", board: "接舷" }[eNext]}」` : ""}`;
+    }
+    function cmds() {
+      const c = q("#bcmd");
+      c.innerHTML = `<button class="btn gold" data-a="fire">🔥 開砲</button><button class="btn" data-a="near" ${dist === 0 ? "disabled" : ""}>⛵ 靠近</button><button class="btn" data-a="far" ${dist === 2 ? "disabled" : ""}>↩️ 拉開</button><button class="btn" data-a="dodge">🛡️ 閃避</button>
+        <button class="btn" data-a="crew">✨ 航海士（${crew.filter(x => !used[x.id]).length}）</button>${S.items.smoke ? `<button class="btn" data-a="smoke">💨 煙霧彈 ×${S.items.smoke}</button>` : ""}${dist === 0 ? `<button class="btn red" data-a="board">⚔️ 接舷！</button>` : ""}`;
+      c.onclick = e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) act(b.dataset.a); };
+    }
+    function eDecide() { const r = Math.random(); if (dist === 2) return r < .6 ? "approach" : "fire"; if (dist === 1) return r < .55 ? "fire" : r < .8 ? "approach" : "dodge"; return r < .35 ? "board" : r < .85 ? "fire" : "dodge"; }
+    function center(el) { const a = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return [(a.left + a.width / 2 - s.left) / s.width * 100, (a.top + a.height * .45 - s.top) / s.height * 100]; }
+    function fx(x, y, t) { const f = document.createElement("div"); f.className = "fx"; f.style.left = x + "%"; f.style.top = y + "%"; f.textContent = t; L.appendChild(f); setTimeout(() => f.remove(), 900); }
+    async function shoot(fromMe, hit, dmg) {
+      const [x1, y1] = center(q(fromMe ? "#bme" : "#bfoe")), [x2, y2] = center(q(fromMe ? "#bfoe" : "#bme"));
+      const b = document.createElement("div"); b.className = "ball"; b.style.left = x1 + "%"; b.style.top = y1 + "%"; L.appendChild(b);
+      await wait(30); const tx = hit ? x2 : x2 + (fromMe ? 9 : -9); b.style.left = tx + "%"; b.style.top = (hit ? y2 : y2 + 14) + "%";
+      await wait(570); b.remove();
+      if (hit) { fx(x2, y2, "💥"); const t = q(fromMe ? "#bfoe" : "#bme"); t.classList.remove("hit"); void t.offsetWidth; t.classList.add("hit"); if (fromMe) ehp -= dmg; else hp -= dmg; hud(); }
+      else fx(tx, y2 + 14, "💦");
+    }
+    async function act(a) {
+      if (busy || over) return;
+      if (a === "crew") return crewMenu();
+      busy = 1; q("#bcmd").style.opacity = .5;
+      dodge = 0;
+      if (a === "fire") {
+        let p = [.92, .78, .55][dist] + (wind ? .08 : 0); if (sure) p = 1;
+        let dmg = Math.round(([9, 13, 17, 23][tier()] + rnd(0, 4) + (S.flags.abu ? 3 : 0) + (wind ? 2 : 0)) * [1.3, 1, .7][dist] * (sure ? 1.5 : 1));
+        if (edodge) dmg = Math.round(dmg * .3);
+        const hit = Math.random() < p; sure = 0;
+        log(hit ? `轟！命中！造成 ${dmg} 點傷害${edodge ? "（對方閃開了一部分）" : ""}` : "砲彈落進海裡……沒打中！");
+        await shoot(true, hit, dmg);
+      } else if (a === "near" || a === "far") {
+        const ok = wind || hasCrew("feng") || Math.random() < .5;
+        if (ok) { dist += a === "near" ? -1 : 1; place(); log(a === "near" ? "⛵ 拉滿帆，靠近對方！" : "↩️ 轉舵，拉開距離！"); }
+        else log("逆風太強，船動不了……（順風時移動一定成功）");
+        await wait(700);
+      } else if (a === "dodge") { dodge = 1; log("🛡️ 船身一轉，準備閃避！"); await wait(500); }
+      else if (a === "smoke") { S.items.smoke--; save(); dodge = 2; log("💨 丟出煙霧彈！對方看不見你了！"); await wait(500); }
+      else if (a === "board") { await boarding(); if (over) return; }
+      else if (a.startsWith("sk_")) { await skill(a.slice(3)); if (over) return; }
+      if (ehp <= 0) return end("win");
+      await enemyTurn();
+    }
+    async function enemyTurn() {
+      edodge = 0;
+      if (eskip) { eskip = 0; log("對方船上吵成一團，這回合什麼也沒做！"); await wait(800); return next(); }
+      const e = eNext || eDecide(); eNext = null;
+      if (e === "fire") {
+        let p = [.85, .7, .5][dist] * (confuse ? .5 : 1);
+        let dmg = Math.round(rnd(o.atk[0], o.atk[1]) * [1.3, 1, .7][dist]);
+        if (dodge === 1) dmg = Math.round(dmg * .3); if (dodge === 2) p = 0;
+        const hit = Math.random() < p;
+        log(hit ? `對方開砲！你的船受到 ${dmg} 點傷害${dodge === 1 ? "（閃開了一大半）" : ""}` : "對方開砲……打歪了！");
+        await shoot(false, hit, dmg);
+      } else if (e === "approach") { if (dist > 0) { dist--; place(); } log("對方的船靠過來了！"); await wait(700); }
+      else if (e === "dodge") { edodge = 1; log("對方轉舵，擺出閃避的架勢。"); await wait(600); }
+      else if (e === "board") { log("對方甩出鉤索——要接舷了！"); await wait(700); await boarding(); if (over) return; if (ehp <= 0) return end("win"); }
+      next();
+    }
+    function next() {
+      if (hp <= 0) return end("lose");
+      if (confuse) confuse--; if (reveal) reveal--;
+      if (Math.random() < .3) wind = !wind;
+      eNext = reveal ? eDecide() : null;
+      busy = 0; q("#bcmd").style.opacity = 1; hud(); cmds();
+    }
+    function crewMenu() {
+      if (!crew.length) return toast("船上還沒有航海士！<br>在大航海把一科練到答對率 70%（至少 30 題），航海士就會上船幫你打仗。", 3600);
+      const SK = { feng: "順風轉向：風變成順風，下一發砲彈必中、威力 1.5 倍", xia: "談判：對方船身剩一半以下時勸他投降；不然讓他亂成一團一回合", cao: "急救：修好 30% 的船身", mo: "看穿：接下來 3 回合看得到對方下一步，接舷時也看穿招式", leo: "外語喊話：對方聽不懂、慌了手腳，2 回合命中率減半" };
+      const v = document.createElement("div"); v.className = "veil";
+      v.innerHTML = `<div class="panel" style="width:min(80%,640px)"><button class="btn red x" data-x>✕</button><h2>✨ 航海士技能（每場一次）</h2>
+        <div class="cards" style="grid-template-columns:1fr">${crew.map(c => `<div class="card ${used[c.id] ? "off" : "pick"}" data-k="${c.id}">${c.img ? `<img src="${img(c.img)}" alt="">` : `<div style="font-size:30px">🧭</div>`}<div><b>${esc(c.name)}・${esc(c.role)}</b>${esc(SK[c.id])}${used[c.id] ? "（用過了）" : ""}</div></div>`).join("")}</div></div>`;
+      v.onclick = e => { const k = e.target.closest("[data-k]"); if (e.target === v || e.target.dataset.x != null) return v.remove(); if (k && !used[k.dataset.k]) { v.remove(); act("sk_" + k.dataset.k); } };
+      stage.appendChild(v);
+    }
+    async function skill(id) {
+      used[id] = 1;
+      if (id === "feng") { wind = true; sure = 1; log("阿風：「風往這邊轉了！下一發，一定打中！」"); }
+      if (id === "cao") { const h = Math.round(maxHp * .3); hp = Math.min(maxHp, hp + h); log(`草草：「別動！這片葉子能救你一命。」船身修好了 ${h} 點！`); }
+      if (id === "mo") { reveal = 4; log("墨爺推了推單眼鏡：「對方的動作，我全都看穿了。」"); }
+      if (id === "leo") { confuse = 3; log("里歐：「Hey! Look over there!」對方慌了手腳！"); }
+      if (id === "xia") {
+        if (ehp <= o.hp * .5 && !o.noSurrender) { log("小夏：「先聽我說個故事……」對方聽完，乖乖舉起了白旗！"); hud(); await wait(1200); end("win"); return; }
+        eskip = 1; log("小夏：「你們船長知道你們在這裡偷懶嗎？」對方吵了起來！");
+      }
+      hud(); await wait(1000);
+    }
+    function boarding() {
+      return new Promise(done => {
+        let my = 3, en = 3;
+        const MV = { atk: "⚔️ 突擊", trick: "🧠 計謀", def: "🛡️ 防守" }, BEAT = { atk: "trick", trick: "def", def: "atk" };
+        const TELL = { atk: "海盜把彎刀高高舉起，看起來要直接衝過來！", trick: "海盜賊兮兮地笑著，手裡好像藏著一把沙子……", def: "海盜縮到木桶後面，擺出防守的架勢。" };
+        const v = document.createElement("div"); v.className = "veil";
+        let em, res2 = "";
+        const draw = () => {
+          em = ["atk", "trick", "def"][rnd(0, 2)];
+          const truth = hasCrew("mo") || Math.random() < .7, shown = truth ? em : ["atk", "trick", "def"].filter(x => x !== em)[rnd(0, 1)];
+          v.innerHTML = `<div class="panel" style="width:min(84%,680px); text-align:center"><h2>⚔️ 接舷白刃戰！</h2>
+            <div class="duel"><span>你 ${"❤️".repeat(my)}${"🤍".repeat(3 - my)}</span><span>${"❤️".repeat(en)}${"🤍".repeat(3 - en)} 海盜</span></div>
+            ${res2 ? `<p>${res2}</p>` : `<p>規則：突擊 贏 計謀、計謀 贏 防守、防守 贏 突擊。先讓對方三顆心歸零就贏了！</p>`}
+            <div class="tell">👀 ${TELL[shown]}${hasCrew("mo") ? "（墨爺：他沒騙人。）" : ""}</div>
+            <div class="moves">${Object.entries(MV).map(([k, t]) => `<button class="btn gold" data-m="${k}">${t}</button>`).join("")}</div></div>`;
+        };
+        v.onclick = e => {
+          const m = e.target.closest("[data-m]"); if (!m) return; const me = m.dataset.m;
+          if (me === em) res2 = `雙方都出了${MV[me]}，打成平手！`;
+          else if (BEAT[me] === em) { en--; res2 = `你的${MV[me]}破解了對方的${MV[em]}！`; }
+          else { my--; res2 = `對方的${MV[em]}破解了你的${MV[me]}……`; }
+          if (en <= 0) { v.remove(); ehp = 0; hud(); log("你在白刃戰中打贏了！海盜們全都跳海逃走啦！"); return setTimeout(() => { end("win"); done(); }, 900); }
+          if (my <= 0) { v.remove(); hp -= Math.round(maxHp * .35); dist = 1; place(); hud(); log("白刃戰輸了……被推回自己的船上，船身受損！"); return setTimeout(() => { if (hp <= 0) { end("lose"); } done(); }, 900); }
+          draw();
+        };
+        draw(); stage.appendChild(v);
+      });
+    }
+    function end(r) {
+      if (over) return; over = 1;
+      q("#bcmd").innerHTML = "";
+      q(r === "win" ? "#bfoe" : "#bme").classList.add("sunk");
+      log(r === "win" ? "🏆 勝利！" : "💔 你的船撐不住了……");
+      S.hull = r === "win" ? Math.max(10, Math.round(Math.max(1, hp) / maxHp * 100)) : 20; save();
+      setTimeout(() => { L.remove(); res(r); }, 1600);
+    }
+    place(); hud(); cmds();
+    log(o.tutorial ? "先「靠近」一點再開砲，比較容易打中喔！" : "海戰開始！");
+  });
+}
+
+// ── 無人島 ──
+SCENES.island = () => {
+  S.at = "island"; S.flags.resume = "island"; save();
+  setBg("P03"); topbar("無人島");
+  hot(31, 77, 9, 12, "沙灘上的瓶子", () => { addClue("logpage"); say([{ t: "沙子裡還埋著另一個舊瓶子。裡面是一頁泛黃的航海日誌——是爺爺的字！" }, { w: "grandpa", t: "「珊瑚迷宮的洋流，千萬不要跟它硬碰硬。找到最長的那一條洋流，讓它載你一路到底。」" }]); }, { seen: S.clues.includes("logpage") });
+  hot(17, 69, 14, 16, "木桶", () => {
+    if (S.flags.islandFood) return say([{ t: "木桶已經空了。" }]);
+    S.flags.islandFood = 1; S.food = Math.min(supplyMax(), S.food + 4); save();
+    say([{ t: "木桶裡有椰子和乾糧，還沒壞！（🍞 糧食 +4）" }, ...(hasCrew("cao") ? [{ w: "cao", t: "椰子水可以喝，椰子肉也很有營養喔！" }] : [])]);
+  }, { seen: S.flags.islandFood });
+  hot(26, 40, 28, 32, "破船", () => say([{ t: "一艘撞得破破爛爛的小船，船身上寫著「海燕號」。船底破了一個大洞。" }]), { seen: 1 });
+  hot(60, 50, 18, 42, "腳印", rescueAbu, { seen: S.flags.abu });
+  sign(84, 6, "🗺️ 出航", "打開海圖", () => go("chart"));
+  if (!S.flags.islandIntro) { S.flags.islandIntro = 1; save(); say([{ t: "小船靠上一座沒有人住的小島。白色的沙灘上有一艘破船，還有一串腳印通往樹林。" }]); }
+};
+function rescueAbu() {
+  if (S.flags.abu) return say([{ t: "腳印通往樹林。阿布說他在這裡搭過一個小草棚。" }]);
+  cg("E03", "救起見習水手", [
+    { t: "你順著腳印找過去，一個戴圓眼鏡的男孩累得跪坐在沙灘上。" },
+    { w: "abu", t: "你、你是看到我的漂流瓶才來的嗎？太好了……我是見習水手阿布，船撞上礁石，在這裡困了三天！" },
+    { w: "hero", t: "別怕，我來了！要不要跟我一起出海？" },
+    { w: "abu", t: "真的可以嗎！我雖然還是見習的，但我很會裝砲彈喔！" },
+    { t: "⚓ 阿布加入了你的船！海戰時，大砲傷害 +3。" }
+  ], () => { S.flags.abu = 1; save(); go("island"); });
+}
+
+// ── 珊瑚港 ──
+SCENES.coralport = () => {
+  ensure(); S.at = "coral"; S.flags.resume = "coralport"; save();
+  setBg("P04"); topbar("珊瑚港");
+  hot(14, 24, 16, 58, "人魚商人 露露", () => say(S.flags.ch2 ? [{ w: "lulu", t: S.flags.ch2Path === "voice" ? "公主的歌聲回來了，魚群也找到回家的路了。謝謝你，船長！" : "公主還是唱不出歌……霧之民到底把歌聲帶去哪裡了呢？" }] : [{ w: "lulu", t: "公主每天早上唱歌，魚群聽著歌聲找路。沒有歌聲，牠們全都迷路了……" }]), { always: 1 });
+  hot(33, 27, 12, 44, "人魚小弟", () => say([{ t: "人魚小弟提著一籃貝殼：「我聽說，宮殿的八爪管家最近總是愁眉苦臉的。」" }]), { seen: 1 });
+  hot(62, 76, 13, 15, "海龜", () => say([{ t: "一隻老海龜慢慢游過：「迷宮裡的洋流啊，一走進去就停不下來，會一直被推到底喔。」" }]), { seen: 1 });
+  sign(46, 9, "🦀 卡卡雜貨鋪", "糧食・道具", openShop);
+  sign(52, 50, "🐚 海底宮殿", S.flags.mazeDone ? "直接前往" : "穿過珊瑚迷宮", () => S.flags.coralIntro ? go(S.flags.mazeDone ? "palace" : "maze") : toast("先跟人魚商人露露說說話吧！"), S.flags.coralIntro && !S.flags.ch2 ? "new" : "");
+  sign(66, 9, "🔧 造船廠", "修船・補給", openShip);
+  sign(83, 12, "🗺️ 出航", "打開海圖", () => go("chart"));
+  if (!S.flags.coralIntro) {
+    say([
+      { t: "珊瑚港蓋在珊瑚礁上的高腳屋裡，人魚商人在水邊做生意。可是……水裡的魚群一直在原地打轉。" },
+      { w: "lulu", t: "你是外地來的船長吧？唉，你來得不是時候。我們的珊娜公主，歌聲被偷走了。" },
+      { w: "lulu", t: "公主每天早上唱歌，魚群就跟著歌聲找路。沒有歌聲，牠們全都迷路了。" },
+      { w: "lulu", t: "宮殿在珊瑚迷宮的最深處，可是迷宮裡的洋流亂七八糟，一般的船一進去就被沖得團團轉……" },
+      { w: "hero", t: "羅盤的指針……又轉向迷宮的方向了。第二片海圖碎片，一定也在那裡！" },
+      { w: "lulu", t: "你願意幫公主？太好了！這顆「泡泡珍珠」送你，含在嘴裡，就能在水裡呼吸。" },
+      { t: "得到「泡泡珍珠」！點「🐚 海底宮殿」出發吧。" }
+    ], () => { S.flags.coralIntro = 1; S.items.pearl = 1; save(); go("coralport"); });
+  }
+};
+function openShop() {
+  const v = document.createElement("div"); v.className = "veil";
+  const goods = [["food", "🍞 糧食 ×3", 5, "長途航行不怕餓"], ["water", "💧 淡水 ×3", 5, "沒有水可不行"], ["smoke", "💨 煙霧彈", 20, "海戰時丟出去，對方一定打不中你"]];
+  const draw = msg => {
+    v.innerHTML = `<div class="panel" style="width:min(84%,700px)"><button class="btn red x" data-x>✕</button>
+      <div style="display:flex;gap:14px;align-items:center"><img src="${img("C24")}" alt="" style="width:20%;border-radius:12px;border:3px solid #9b6a24;background:#fff"><div><h2>🦀 卡卡雜貨鋪</h2><p>「歡迎光臨！本店什麼都賣，童叟無欺！」</p><p>💰 你的金幣：<b>${S.gold}</b>・🍞 ${S.food}/${supplyMax()}・💧 ${S.water}/${supplyMax()}・💨 ${S.items.smoke || 0}</p></div></div>
+      <div class="cards">${goods.map(([k, n, c, d]) => `<div class="card"><div style="flex:1"><b>${n}</b>${d}<br><button class="btn gold" data-b="${k}" ${S.gold < c ? "disabled" : ""}>💰 ${c} 金幣</button></div></div>`).join("")}</div>
+      ${msg ? `<p style="color:#8c2a1e">${msg}</p>` : ""}<p style="opacity:.75">（金幣可以在海戰打贏海盜得到。）</p></div>`;
+  };
+  v.onclick = e => {
+    if (e.target === v || e.target.dataset.x != null) return v.remove();
+    const b = e.target.dataset.b; if (!b) return; const g = goods.find(x => x[0] === b);
+    if (S.gold < g[2]) return draw("金幣不夠喔！");
+    if ((b === "food" && S.food >= supplyMax()) || (b === "water" && S.water >= supplyMax())) return draw("已經裝滿了，船艙放不下啦！");
+    S.gold -= g[2]; if (b === "food") S.food = Math.min(supplyMax(), S.food + 3); else if (b === "water") S.water = Math.min(supplyMax(), S.water + 3); else S.items.smoke = (S.items.smoke || 0) + 1;
+    save(); draw("謝謝惠顧！");
+  };
+  draw(); stage.appendChild(v);
+}
+
+// ── 珊瑚迷宮（洋流） ──
+const MAZE = ["S..#...G", ".#.#.##^", ".#^<<#.^", ".#>>>>>^", "...#...."];
+const CURD = { ">": [0, 1, "➜"], "<": [0, -1, "⬅"], "^": [-1, 0, "⬆"], "v": [1, 0, "⬇"] };
+SCENES.maze = () => {
+  S.flags.resume = "coralport"; save();
+  setBg("P05", `<div class="dim" style="background:rgba(4,32,58,.62)"></div>`); topbar("珊瑚迷宮");
+  let pos = [0, 0], moves = 0, moving = 0;
+  const R = MAZE.length, C = MAZE[0].length;
+  const box = document.createElement("div"); box.className = "maze"; stage.appendChild(box);
+  const draw = () => {
+    box.innerHTML = MAZE.map((row, r) => [...row].map((ch, c) => {
+      const d = CURD[ch], cls = ch === "#" ? "coral" : d ? "cur" : ch === "G" ? "goal" : "";
+      const boat = pos[0] === r && pos[1] === c ? `<img class="boat" src="${img("S01")}" alt="">` : "";
+      return `<div class="tile ${cls}" data-r="${r}" data-c="${c}">${d ? `<span style="--dx:${d[1]};--dy:${d[0]}">${d[2]}</span>` : ch === "G" ? "🏛️" : ""}${boat}</div>`;
+    }).join("")).join("");
+    info.innerHTML = `🧭 已經走了 ${moves} 步`;
+  };
+  const ok = (r, c) => r >= 0 && r < R && c >= 0 && c < C && MAZE[r][c] !== "#";
+  async function move(dr, dc) {
+    if (moving) return; let [r, c] = pos;
+    if (!ok(r + dr, c + dc)) { box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); return; }
+    moving = 1; moves++; pos = [r + dr, c + dc]; draw(); await wait(170);
+    let k = 0;
+    while (CURD[MAZE[pos[0]][pos[1]]] && k++ < 30) { const d = CURD[MAZE[pos[0]][pos[1]]]; if (!ok(pos[0] + d[0], pos[1] + d[1])) break; pos = [pos[0] + d[0], pos[1] + d[1]]; draw(); await wait(170); }
+    moving = 0;
+    if (MAZE[pos[0]][pos[1]] === "G") { S.flags.mazeDone = 1; S.flags.mazeMoves = moves; save(); await wait(300); say([{ t: `洋流把小船一路送到了宮殿門口！（一共走了 ${moves} 步${moves <= 7 ? "，是最短的路線！" : ""}）` }], () => go("palace")); }
+  }
+  const info = document.createElement("div"); info.className = "plate"; Object.assign(info.style, { position: "absolute", left: "2%", top: "12%", zIndex: 9 }); stage.appendChild(info);
+  box.onclick = e => { const t = e.target.closest("[data-r]"); if (!t) return; const dr = +t.dataset.r - pos[0], dc = +t.dataset.c - pos[1]; if (Math.abs(dr) + Math.abs(dc) === 1) move(dr, dc); };
+  const pad = document.createElement("div"); pad.className = "pad";
+  pad.innerHTML = `<span></span><button class="btn gold" data-m="-1,0">⬆</button><span></span><button class="btn gold" data-m="0,-1">⬅</button><button class="btn" data-m="reset" title="回到起點">↺</button><button class="btn gold" data-m="0,1">➜</button><span></span><button class="btn gold" data-m="1,0">⬇</button><span></span>`;
+  pad.onclick = e => { const m = e.target.dataset.m; if (!m) return; if (m === "reset") { if (!moving) { pos = [0, 0]; draw(); } return; } const [a, b] = m.split(",").map(Number); move(a, b); };
+  stage.appendChild(pad);
+  const hb = document.createElement("button"); hb.className = "btn"; hb.textContent = "💡 提示"; Object.assign(hb.style, { position: "absolute", left: "2%", bottom: "5%", zIndex: 21 });
+  hb.onclick = () => useHint(["踩到洋流（箭頭）就會被一直推到底。先找找看：哪一條洋流，最後會流到宮殿🏛️？", "最下面那一整排往右的洋流，會接上右邊往上的洋流，一路把你送到宮殿！要從它最左邊的那一格進去。", "從起點一直往下走到最底，再往右兩格，然後往上——讓洋流帶你走！"]);
+  stage.appendChild(hb);
+  window.onkeydown = e => { if (S.scene !== "maze") return; const k = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (k) { e.preventDefault(); move(k[0], k[1]); } };
+  draw();
+  if (!S.flags.mazeIntro) { S.flags.mazeIntro = 1; save(); say([{ t: "眼前是一大片珊瑚礁，水裡的洋流一條一條地流動著。" }, { t: "用方向鍵（或點旁邊的格子）划船。踩到洋流（箭頭）就會被一路推到底，粉紅色的珊瑚過不去。" }, { w: "hero", t: "目標是右上角的宮殿🏛️！" }, ...(S.clues.includes("logpage") ? [{ w: "hero", t: "爺爺的日誌說過：「找到最長的那一條洋流，讓它載你一路到底。」" }] : [])]); }
+};
+
+// ── 海底宮殿 ──
+SCENES.palace = () => {
+  S.flags.resume = "palace"; save();
+  if (!S.flags.metPrincess) {
+    setBg("P05");
+    return say([
+      { t: "穿過洋流，眼前出現一座珍珠和珊瑚蓋成的宮殿。泡泡珍珠讓你在水裡也能自由呼吸。" },
+      { w: "butler", t: "歡、歡迎光臨，勇敢的船長。我是宮殿的管家，八爪。公主殿下……正在花園等您。" }
+    ], () => cg("E05", "初見人魚公主", [
+      { t: "珊瑚礁上坐著一位人魚少女，魚群在她身邊茫然地打轉。她張開嘴，卻發不出一點聲音。" },
+      { w: "hero", t: "妳就是珊娜公主嗎？我是從晨曦群島來的{我}。" },
+      { t: "公主撿起幾顆珍珠，在白沙上排出一行字：" },
+      { w: "princess", n: "珊娜公主（用珍珠排字）", t: "「人類……也會守約嗎？」" },
+      { w: "hero", t: "會！我答應妳，一定幫妳把歌聲找回來！" },
+      { t: "公主看了你好一會兒，又排出一行字：" },
+      { w: "princess", n: "珊娜公主（用珍珠排字）", t: "「壁畫廳……貝殼記得我的歌。」" }
+    ], () => { S.flags.metPrincess = 1; save(); go("palace"); }));
+  }
+  setBg("P05"); topbar("海底宮殿");
+  hot(42, 40, 16, 32, "公主的王座", () => say(S.flags.muralDone ? [{ w: "princess", n: "珊娜公主（聲音很小）", t: "寶庫……我的歌聲，被裝在貝殼瓶裡……偷走了。" }] : [{ w: "princess", n: "珊娜公主（用珍珠排字）", t: "「壁畫廳在左邊。」" }]), { always: 1 });
+  hot(3, 28, 22, 52, "壁畫廳", () => go("mural"), { always: 1, seen: S.flags.muralDone });
+  hot(76, 28, 21, 52, "寶庫", () => S.flags.muralDone ? go("treasury") : say([{ t: "寶庫的門緊緊關著。公主搖搖頭，指了指左邊的壁畫廳。" }]), { always: 1, seen: !S.flags.muralDone });
+  hot(35, 12, 9, 14, "海龜侍衛", () => say([{ t: "海龜侍衛：「我們晚上都在宮殿門口站崗，進出的人我們都看得一清二楚。」" }]), { seen: 1 });
+  sign(46, 80, "⛵ 回珊瑚港", "", () => go("coralport"));
+};
+
+// 壁畫與音符貝殼
+let AC = null;
+function tone(f, d = .55) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .05); } catch (e) {} }
+// 桌上的五個貝殼（由左到右）：鸚鵡螺、扇貝、尖塔螺、寶螺、骨螺；音高跟壁畫上的高低一樣
+const SHELLS = [["鸚鵡螺", 13, 51, 13, 20, 523.3], ["扇貝", 28, 55, 13, 17, 880], ["尖塔螺", 44, 53, 12, 18, 1046.5], ["寶螺", 59, 57, 10, 15, 784], ["骨螺", 74, 53, 15, 19, 659.3]];
+const SONG = [2, 1, 3, 4, 0];
+SCENES.mural = () => {
+  S.flags.resume = "palace"; save();
+  setBg("R08"); topbar("壁畫廳");
+  let seq = [];
+  const els = SHELLS.map(([n, x, y, w, h, f], i) => hot(x, y, w, h, n, () => {
+    if (S.flags.muralDone) { tone(f); return; }
+    tone(f); seq.push(i); els[i].classList.add("shell-hl");
+    if (seq.length === 5) {
+      if (seq.join() === SONG.join()) { S.flags.muralDone = 1; save(); setTimeout(songBack, 700); }
+      else { S.wrong++; save(); setTimeout(() => { toast("貝殼的聲音亂成一團……順序好像不對。"); seq = []; els.forEach(e => e.classList.remove("shell-hl")); }, 600); }
+    }
+  }, { always: 1 }));
+  hot(24, 2, 56, 44, "壁畫", () => say([{ t: "壁畫上畫著公主唱歌的樣子。五個貝殼飄在她身邊，有的高、有的低。" }, { t: "壁畫下面刻著一行小字：「我的歌，從最高的地方落下，一路唱到最深的海底。」" }]), { seen: 1 });
+  const hb = document.createElement("button"); hb.className = "btn"; hb.textContent = "💡 提示"; Object.assign(hb.style, { position: "absolute", right: "2%", bottom: "4%", zIndex: 21 });
+  hb.onclick = () => useHint(["壁畫的小字說：歌聲「從最高的地方落下」。看看壁畫上，哪個貝殼飄得最高？桌上的貝殼點一下會發出聲音，越高的貝殼聲音也越高。", "壁畫上由高到低是：尖尖的長螺、扇子形的貝、有斑點的寶螺、長刺的骨螺、捲捲的鸚鵡螺。", "照桌上的位置是：第 3 個 → 第 2 個 → 第 4 個 → 第 5 個 → 第 1 個。"]);
+  stage.appendChild(hb);
+  const rb = document.createElement("button"); rb.className = "btn red"; rb.textContent = "↩ 回大廳"; Object.assign(rb.style, { position: "absolute", left: "2%", bottom: "4%", zIndex: 21 }); rb.onclick = () => go("palace"); stage.appendChild(rb);
+  if (!S.flags.muralIntro) { S.flags.muralIntro = 1; save(); say([{ t: "石桌上擺著五個貝殼，牆上是一大幅壁畫。" }, { t: "（依照正確的順序點桌上的五個貝殼，就能讓它們唱出公主的歌。）" }]); }
+};
+async function songBack() {
+  for (const i of SONG) { tone(SHELLS[i][5], .7); await wait(420); }
+  const c = evCard("I07", "找回一小段歌聲！");
+  await sayP([{ t: "五個貝殼依序唱出清亮的旋律，一顆會發光的音符貝殼從桌子底下浮了上來……" }, { t: "公主捧起貝殼，輕輕吸了一口氣——" },
+    { w: "princess", n: "珊娜公主（聲音很小）", t: "……啊……我、我能說話了！雖然只有一點點……謝謝你，{我}。" },
+    { w: "princess", n: "珊娜公主（聲音很小）", t: "我的歌聲被裝進一個貝殼瓶，從寶庫被偷走了。那天晚上，靠近過寶庫的只有三個人……請你幫我查出是誰！" }]);
+  c.remove(); go("treasury");
+}
+
+// 寶庫推理
+Object.assign(CLUES, {
+  logpage: { t: "爺爺的航海日誌", d: "「珊瑚迷宮的洋流，千萬不要跟它硬碰硬。找到最長的那一條洋流，讓它載你一路到底。」", img: "" },
+  pedestal: { t: "空空的台座", d: "放歌聲貝殼瓶的台座空了，台座上一點刮痕都沒有。", img: "" },
+  ink: { t: "紫色的墨汁", d: "寶庫地上有一大攤紫色的墨汁，好像有人嚇了一跳噴出來的。", img: "" },
+  pearls: { t: "沒被拿走的珍珠", d: "地上的珍珠和金幣一顆都沒少。小偷只想要公主的歌聲。", img: "" },
+  door: { t: "沒被撬開的門", d: "寶庫的門沒有被撬開的痕跡，小偷是用鑰匙開門進來的。", img: "" },
+  butlerSay: { t: "管家的說法", d: "管家說：那天晚上他整晚在廚房準備宴會，從沒踏進寶庫一步。宮殿的鑰匙都由他保管。", img: "" },
+  butlerInk: { t: "管家的觸手", d: "管家有兩隻觸手的尖端，沾著紫色的污漬，他一直把它們藏在背後。", img: "" },
+  witchSay: { t: "海巫的說法", d: "海巫說：那天晚上她在北邊的海溝採紫海草。", img: "" },
+  witchAlibi: { t: "海龜侍衛作證", d: "海龜侍衛整晚都看見海巫在北邊的海溝，她沒有靠近宮殿。", img: "" },
+  crabSale: { t: "賣出去的貝殼瓶", d: "卡卡說：上禮拜有個圍著「灰色漩渦圍巾」的客人，跟他買了一個空的貝殼瓶，說要裝「很珍貴的聲音」。", img: "" },
+  scarf: { t: "灰色漩渦圍巾", d: "收買管家的人自稱「霧之民」，圍著一條灰色漩渦圖案的圍巾。……好像在哪裡看過？", img: "" }
+});
+SCENES.treasury = () => {
+  S.flags.resume = "treasury"; save();
+  setBg("R07"); topbar("海底寶庫");
+  const has = id => S.clues.includes(id);
+  hot(24, 44, 27, 30, "台座", () => { addClue("pedestal"); say([{ t: "放歌聲貝殼瓶的台座空空的。台座上一點刮痕都沒有，東西是被小心拿走的。" }]); }, { seen: has("pedestal") });
+  hot(50, 72, 26, 24, "紫色的污漬", () => { addClue("ink"); say([{ t: "地上有一大攤紫色的墨汁，還濺得到處都是。好像有誰嚇了一大跳，「噗」地噴出來的。" }]); }, { seen: has("ink") });
+  hot(10, 77, 20, 19, "珍珠和金幣", () => { addClue("pearls"); say([{ t: "地上散落著珍珠和金幣，一顆都沒少。小偷對寶物沒興趣，只想要公主的歌聲。" }]); }, { seen: has("pearls") });
+  hot(41, 6, 22, 30, "寶庫的門", () => { addClue("door"); say([{ t: "寶庫的門好好的，沒有被撬開的痕跡。小偷是用鑰匙開門進來的。" }]); }, { seen: has("door") });
+  if (!S.flags.case2) {
+    [["butler", 56, 26], ["witch", 71, 26], ["crab", 86, 26]].forEach(([k, x, y]) => {
+      const p = document.createElement("img"); p.src = img(CAST[k].img); p.alt = "";
+      Object.assign(p.style, { position: "absolute", left: x + "%", top: y + "%", width: "12%", zIndex: 4, borderRadius: "14px", border: "3px solid #9b6a24", background: "#fffaf0", boxShadow: "0 6px 14px rgba(0,0,0,.45)" });
+      stage.appendChild(p); hot(x, y, 12, 22, CAST[k].n, () => suspect2(k), { always: 1 });
+    });
+    const acc = document.createElement("button"); acc.className = "btn gold"; acc.textContent = "☝️ 指認！";
+    Object.assign(acc.style, { position: "absolute", right: "2%", bottom: "4%", zIndex: 21, fontSize: "clamp(15px,2.2vw,24px)" }); acc.onclick = accuse2; stage.appendChild(acc);
+    const hb = document.createElement("button"); hb.className = "btn"; hb.textContent = "💡 提示"; Object.assign(hb.style, { position: "absolute", right: "2%", bottom: "16%", zIndex: 21 });
+    hb.onclick = () => useHint(["先把寶庫裡閃亮的地方都調查一遍，再找三個人一個一個問話（有的人要多問一次）。", "有人說他「從沒踏進寶庫一步」，可是寶庫地上留下了只有某種動物才會噴的東西……", "指認八爪管家，再拿出「紫色的墨汁」或「管家的觸手」這條線索！"]);
+    stage.appendChild(hb);
+  }
+  const rb = document.createElement("button"); rb.className = "btn red"; rb.textContent = "↩ 回大廳"; Object.assign(rb.style, { position: "absolute", left: "2%", bottom: "4%", zIndex: 21 }); rb.onclick = () => go("palace"); stage.appendChild(rb);
+  if (!S.flags.treasuryIntro) { S.flags.treasuryIntro = 1; save(); say([{ t: "公主把那天晚上靠近過寶庫的三個人都叫來了：八爪管家、海巫紫藻婆婆、寄居蟹老闆卡卡。" }, { w: "hero", t: "先調查寶庫，再一個一個問話。找到證據，就按「指認！」" }]); }
+};
+function suspect2(k) {
+  const n = (S.flags["t2_" + k] || 0) + 1; S.flags["t2_" + k] = n; save();
+  if (k === "butler") {
+    if (n < 2) say([{ w: "butler", t: "我、我？那天晚上我整晚都在廚房，準備公主的生日宴會，從來沒有踏進寶庫一步！宮殿的鑰匙都由我好好保管著呢。" }], () => addClue("butlerSay"));
+    else say([{ w: "butler", t: "還、還有什麼事嗎？我要回廚房了……" }, { t: "你注意到：管家一直把兩隻觸手藏在背後。觸手的尖端，沾著紫色的污漬。" }], () => { addClue("butlerSay"); addClue("butlerInk"); });
+  }
+  if (k === "witch") {
+    if (n < 2) say([{ w: "witch", t: "哼！我是很羨慕公主的歌聲啦，可是我才不會偷！那天晚上我在北邊的海溝採紫海草，不信你去問門口的海龜侍衛。" }], () => addClue("witchSay"));
+    else say([{ w: "witch", t: "又是你？我都說了我不在！" }, { t: "門口的海龜侍衛點點頭：「我們整晚都看見海巫在北邊的海溝，她沒有靠近宮殿。」" }], () => { addClue("witchSay"); addClue("witchAlibi"); });
+  }
+  if (k === "crab") say([{ w: "crab", t: "冤枉啊！我只是個做生意的！……不過說到貝殼瓶，上禮拜有個圍著灰色漩渦圍巾的客人，跟我買了一個空的貝殼瓶，說要裝『很珍貴的聲音』。" }], () => addClue("crabSale"));
+}
+function accuse2() {
+  let who = "", clue = "";
+  const v = document.createElement("div"); v.className = "veil";
+  const people = [["butler", "八爪管家"], ["witch", "海巫 紫藻婆婆"], ["crab", "寄居蟹老闆 卡卡"]];
+  const mine = ["pedestal", "ink", "pearls", "door", "butlerSay", "butlerInk", "witchSay", "witchAlibi", "crabSale"];
+  const draw = () => {
+    v.innerHTML = `<div class="panel"><button class="btn red x" data-x>✕</button><h2>☝️ 指認：誰偷走了公主的歌聲？</h2>
+      <div class="cards">${people.map(([k, n]) => `<div class="card pick ${who === k ? "on" : ""}" data-p="${k}"><img src="${img(CAST[k].img)}" alt=""><b>${n}</b></div>`).join("")}</div>
+      <p>用哪一條線索證明？</p>
+      <div class="cards">${S.clues.filter(c => mine.includes(c)).map(c => `<div class="card pick ${clue === c ? "on" : ""}" data-c="${c}"><div><b>${esc(CLUES[c].t)}</b>${esc(CLUES[c].d)}</div></div>`).join("") || "<p>還沒有線索，先去調查吧！</p>"}</div>
+      <div class="row"><button class="btn gold" data-go ${who && clue ? "" : "disabled"}>就是你！</button></div></div>`;
+  };
+  v.onclick = e => {
+    const t = e.target.closest("[data-p],[data-c],[data-x],[data-go]") || e.target;
+    if (t === v || t.dataset.x != null) return v.remove();
+    if (t.dataset.p) { who = t.dataset.p; draw(); }
+    if (t.dataset.c) { clue = t.dataset.c; draw(); }
+    if (t.dataset.go != null && who && clue) { v.remove(); judge2(who, clue); }
+  };
+  draw(); stage.appendChild(v);
+}
+function judge2(who, clue) {
+  if (who === "butler" && (clue === "ink" || clue === "butlerInk")) return confess();
+  S.wrong++; save();
+  const L = {
+    butler: clue === "door" ? [{ w: "butler", t: "鑰、鑰匙？宮殿裡的鑰匙，很多人都摸得到啊……" }, { t: "門是用鑰匙打開的，這點很可疑……但還需要更直接的證據。" }]
+      : [{ w: "butler", t: "我說了，我整晚都在廚房！你有什麼證據？" }, { t: "這條線索還不能證明他進過寶庫。" }],
+    witch: [{ w: "witch", t: "哈！海龜侍衛整晚都看見我在北邊的海溝，我怎麼可能來偷？" }, { t: "海巫有海龜侍衛作證，不是她。" }],
+    crab: clue === "crabSale" ? [{ w: "crab", t: "我只是把瓶子賣出去而已！買瓶子的那個人才可疑吧？" }, { t: "賣瓶子的不一定是小偷……可是那個圍灰色圍巾的人，好像跟這件事有關。" }]
+      : [{ w: "crab", t: "你看看地上！如果是我，那些珍珠和金幣早就被我搬光啦！" }, { t: "說得也是……小偷連一顆珍珠都沒拿。" }]
+  }[who];
+  say(L);
+}
+function confess() {
+  S.flags.case2 = 1; addClue("scarf"); save();
+  say([
+    { w: "hero", t: "管家先生，你說你從沒踏進寶庫一步。那你觸手上的紫色墨汁，是哪裡來的？寶庫地上的墨汁，跟你的一模一樣！" },
+    { w: "butler", t: "……！" },
+    { t: "八爪管家垂下頭，八隻觸手全都縮了起來。" },
+    { w: "butler", t: "對不起，公主殿下……是一個圍著灰色漩渦圍巾的人。他說他是「霧之民」。" },
+    { w: "butler", t: "他說，只要我把殿下的歌聲裝進貝殼瓶交給他，他就幫我找回失散的孩子們……我好想念孩子們，所以……" },
+    { w: "butler", t: "我拿著貝殼瓶走出寶庫時嚇了一跳，忍不住噴了墨汁……" },
+    { w: "princess", n: "珊娜公主（聲音很小）", t: "八爪先生……" },
+    { w: "butler", t: "霧之民的船剛剛才離開，往東邊的沉船墓場去了。他們說，那裡藏著一片古老的海圖碎片！" },
+    { w: "hero", t: "海圖碎片？！" },
+    { t: "羅盤的指針，正好也指著沉船墓場的方向。霧之民的船，帶著公主的歌聲，也往那裡去了。" },
+    { w: "hero", t: "要怎麼做呢……" }
+  ], () => choose([
+    ["🎵 先追霧之民的船，把公主的歌聲搶回來", pathVoice],
+    ["🗺️ 搶先一步去沉船墓場，拿到海圖碎片", pathFragment, ""]
+  ]));
+}
+async function pathVoice() {
+  S.flags.ch2Path = "voice"; save();
+  await sayP([{ w: "hero", t: "公主，等我！我一定把妳的歌聲帶回來！" }, { t: "你跳上小船，順著洋流衝出宮殿。前方的海面上飄著一團灰霧——是霧之民的灰帆船！" }, { w: "fog", t: "……多管閒事的小孩。那就讓你也一起被霧吞掉吧。" }]);
+  let r;
+  while ((r = await battle({ name: "霧之民的灰帆船", img: "S05", hp: 60 + 10 * tier(), atk: [5 + 2 * tier(), 8 + 3 * tier()], filter: "filter:grayscale(1) brightness(1.35) contrast(.8)", noSurrender: 1 })) === "lose") {
+    S.hull = 100; save();
+    const again = await new Promise(res => { say([{ t: "灰帆船躲進了霧裡……可是公主的歌聲還在船上！" }], () => choose([["💪 再追一次！", () => res(1)], ["🗺️ 改去沉船墓場", () => res(0), ""]])); });
+    if (!again) return pathFragment();
+  }
+  S.gold += 40; save();
+  cg("E06", "找回歌聲！", [
+    { t: "你從灰帆船上搶回了貝殼瓶。霧之民的船吐出一大團灰霧，消失得無影無蹤。（💰 +40）" },
+    { t: "回到宮殿，瓶蓋一打開，清亮的歌聲飄了出來，鑽回公主的喉嚨裡。" },
+    { w: "princess", t: "♪ 啦——啦啦——♪" },
+    { t: "歌聲傳遍整片珊瑚迷宮。迷路的魚群一隊一隊排好，跟著歌聲游回了家。" },
+    { w: "princess", t: "謝謝你，{我}。人類……原來也會守約。從今天起，海底王國永遠是你的朋友！" },
+    { w: "princess", t: "八爪先生已經向我道歉了。我也會幫他找孩子們。現在，讓我用歌聲帶你去沉船墓場！" }
+  ], () => fragment2(true));
+}
+async function pathFragment() {
+  S.flags.ch2Path = "fragment"; save();
+  await sayP([{ w: "hero", t: "海圖碎片絕對不能讓霧之民拿走！公主，對不起，我先去沉船墓場！" }, { t: "你抄了一條小洋流，搶在霧之民前面抵達沉船墓場。" }]);
+  fragment2(false);
+}
+function fragment2(ally) {
+  S.flags.mermaidAlly = ally ? 1 : 0; save();
+  setBg("P05", `<div class="frag"><div class="cg-cap" style="position:static">第二片海圖碎片</div><div class="paper">🗺️</div></div>`);
+  say([
+    { t: "沉船墓場裡躺著好多古老的船。在最大的那艘沉船的船長室裡，一張泛黃的海圖碎片正在發光。" },
+    { w: "hero", t: "找到了！第二片海圖碎片！" },
+    { t: "你把碎片和第一片拼在一起，羅盤的指針又轉了起來——這次，它指向北方那片終年不散的濃霧。" },
+    ...(ally ? [{ w: "princess", t: "那片霧……是霧鎖海峽。聽說進去的船，從來沒有回來過。{我}，你一定要小心。" }]
+      : [{ t: "可是，霧之民的灰帆船帶著公主的歌聲，消失在北方的濃霧裡……" }, { w: "princess", n: "珊娜公主（聲音很小）", t: "……沒關係。你……去吧。" }, { t: "（說不定，在那片霧裡，還有機會把公主的歌聲找回來……）" }])
+  ], chapter2End);
+}
+function chapter2End() {
+  S.flags.ch2 = 1; S.flags.resume = "coralport"; save();
+  const need = SHIPS[1], ready = myLv() >= need.lv;
+  setBg("T01", `<div class="title-wrap"><div class="logo" style="font-size:clamp(26px,5vw,64px)">第二章 完</div><div class="sub">〈失去聲音的公主〉</div></div>`);
+  const v = document.createElement("div"); v.className = "veil"; v.style.background = "rgba(5,12,20,.35)";
+  v.innerHTML = `<div class="panel" style="width:min(74%,660px); text-align:center"><h2>🧭 冒險紀錄</h2>
+    <p>🗺️ 海圖碎片：2 / 5</p><p>🧜 海底王國的友誼：${S.flags.mermaidAlly ? "✅ 公主成為你的朋友了！" : "❌ 公主的歌聲還在霧之民手上……"}</p>
+    <p>📖 發現物：${S.found.length} / ${Object.keys(DISC).length}・👦 見習水手阿布：${S.flags.abu ? "✅ 已救起" : "❔ 還沒找到（留意海上的漂流瓶）"}</p>
+    <p>💡 用了提示：${S.hints} 次・❌ 猜錯：${S.wrong} 次・📅 航海 ${S.day} 天</p>
+    <p style="margin-top:12px">🌫️ 第三章〈霧中的幽靈艦隊〉：要有 <b>${need.icon} ${need.name}</b> 才能駛進霧鎖海峽！<br>${ready ? "你的船已經準備好了！第三章下一版開放，敬請期待！" : `你現在是大航海 Lv.${myLv()}，還差 <b>${need.lv - myLv()}</b> 級。回大航海努力升級吧！`}</p>
+    <div class="row" style="justify-content:center"><button class="btn gold" data-p>🐚 回珊瑚港</button><button class="btn red" data-b>↩ 回知識大航海</button></div></div>`;
+  v.querySelector("[data-p]").onclick = () => go("coralport"); v.querySelector("[data-b]").onclick = leave;
+  stage.appendChild(v);
+}
+
 // ── 啟動 ──
 (function start() {
+  ensure();
+  const OPEN = false;   // 正式開放給學生時改成 true（首頁 index.html 的 LEGEND_OPEN 也要一起改）
+  if (!OPEN && !(PASS && PASS.role === "teacher")) {
+    setBg("T01", `<div class="cg-cap">🚧 寶藏海傳說還在準備中，敬請期待！</div>`);
+    const b = document.createElement("button"); b.className = "btn red"; b.textContent = "↩ 回知識大航海"; b.onclick = leave;
+    Object.assign(b.style, { position: "absolute", left: "50%", bottom: "8%", transform: "translateX(-50%)", zIndex: 30 }); stage.appendChild(b);
+    return;
+  }
   const h = new Date().getHours();
   if (PASS && PASS.role === "student" && (h >= 22 || h < 6)) {
     setBg("P02", `<div class="cg-cap">🌙 晚上十點以後，寶藏海傳說休息中，明天再來冒險吧！</div>`);
