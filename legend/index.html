@@ -209,6 +209,8 @@
   .lampb small { font-size: .3em; color: #fff; font-weight: 900; }
   .lampb.on { filter: none; background: #4a3016; box-shadow: 0 0 26px rgba(255,200,90,.9); }
   .tablet { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3; background: linear-gradient(180deg, #d9d4c7, #a9a393); border: 4px solid #6e6656; border-radius: 40% 40% 10px 10px / 18% 18% 10px 10px; padding: 3% 4%; text-align: center; font-weight: 900; font-size: clamp(12px, 1.9vw, 22px); line-height: 1.8; color: #3b3326; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .howto ol { margin: 6px 0; padding-left: 1.4em; font-size: clamp(12px, 1.6vw, 18px); line-height: 1.65; font-weight: 600; }
+  .howto li { margin: 4px 0; } .howto ul { padding-left: 1.2em; margin: 2px 0; }
 </style>
 </head>
 <body>
@@ -396,9 +398,31 @@ SCENES.title = () => {
   if (started) { const c = document.createElement("button"); c.className = "btn gold"; c.textContent = "▶ 繼續冒險"; c.onclick = () => go(S.flags.resume || "port"); b.appendChild(c); }
   const n = document.createElement("button"); n.className = "btn" + (started ? "" : " gold"); n.textContent = started ? "↺ 從頭開始" : "⚓ 開始冒險";
   n.onclick = () => { if (started && !confirmReset()) return; pickHero(); }; b.appendChild(n);
+  const how = document.createElement("button"); how.className = "btn"; how.textContent = "📖 怎麼玩"; how.onclick = openHowTo; b.appendChild(how);
   const back = document.createElement("button"); back.className = "btn red"; back.textContent = "↩ 回知識大航海"; back.onclick = leave; b.appendChild(back);
   if (!PASS) toast("要從知識大航海首頁左上角進來，船才會帶入你的學習成績喔！", 4000);
 };
+// 學生版玩法說明（不含任何謎題答案）
+function openHowTo() {
+  const v = document.createElement("div"); v.className = "veil";
+  const sh = myShip(), crew = myCrew();
+  v.innerHTML = `<div class="panel howto" style="width:min(88%,820px)"><button class="btn red x" data-x>✕</button><h2>📖 寶藏海傳說・怎麼玩</h2>
+    <p>你的爺爺林海天是最有名的老船長，三年前出海後就沒有回來。現在，換你駕著船去找他了！</p>
+    <ol>
+      <li><b>從大航海進來：</b>一定要從知識大航海首頁左上角進來，你的船和夥伴才會跟著你。${PASS ? `你現在是 Lv.${myLv()}，開的是 ${sh.icon} ${esc(sh.name)}，船上有 ${crew.length} 位航海士。` : ""}</li>
+      <li><b>遊戲裡不考試：</b>這裡只有冒險和解謎。但你在大航海的努力會變成遊戲裡的力量——
+        <ul><li>大航海等級越高，船越大：海戰越好打，航程也越短。</li><li>某一科練到答對率 70%（至少 30 題），那一科的航海士就會上船幫你，還會多給你一次提示。</li></ul></li>
+      <li><b>怎麼玩：</b>點畫面上<b>閃閃發亮</b>的地方調查，點<b>招牌</b>移動。打開「🗺️ 海圖」就能出航，每航行一天會用掉一份糧食和一份淡水，到港口可以免費補給。</li>
+      <li><b>卡關的時候：</b>先翻「📒 線索」筆記本，再按「💡 提示」。同一題的提示會越來越清楚。</li>
+      <li><b>船不夠大也沒關係：</b>船不夠大的地方，只要完成一個小任務一樣能去，五章都能玩完。</li>
+      <li><b>海戰：</b>先「靠近」再開砲比較容易打中；兩艘船貼在一起時可以「接舷」白刃戰。打輸了不會影響大航海的成績。</li>
+      <li><b>結局有三種：</b>一路上交到越多朋友，結局就越精彩。你能看到幾種結局呢？</li>
+      <li><b>休息時間：</b>晚上 10 點到早上 6 點遊戲會休息，明天再來冒險！</li>
+    </ol>
+    <div class="row" style="justify-content:center"><button class="btn gold" data-x>⚓ 知道了，出發！</button></div></div>`;
+  v.onclick = e => { if (e.target === v || e.target.dataset.x != null) v.remove(); };
+  stage.appendChild(v);
+}
 let resetArmed = 0;
 function confirmReset() { if (Date.now() - resetArmed < 4000) return true; resetArmed = Date.now(); toast("再按一次「從頭開始」，就會清除目前的進度"); return false; }
 function pickHero() {
