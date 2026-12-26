@@ -405,7 +405,7 @@ function pickHero() {
   const v = document.createElement("div"); v.className = "veil";
   v.innerHTML = `<div class="panel" style="width:min(70%,640px)"><h2>選擇你的樣子</h2><p>故事的主角就是你：<b>${esc(MY)}</b>！</p>
     <div class="hero-pick"><div class="card pick" data-h="boy"><img src="${img("C01")}" alt=""><b>藍頭巾</b></div><div class="card pick" data-h="girl"><img src="${img("C02")}" alt=""><b>紅頭巾</b></div></div></div>`;
-  v.querySelectorAll("[data-h]").forEach(c => c.onclick = () => { S = fresh(); S.hero = c.dataset.h; S.flags.started = 1; ensure(); save(); v.remove(); go("prologue"); });
+  v.querySelectorAll("[data-h]").forEach(c => c.onclick = () => { const seenEnd = S.flags && S.flags.endings; S = fresh(); if (seenEnd) S.flags.endings = seenEnd; S.hero = c.dataset.h; S.flags.started = 1; ensure(); save(); v.remove(); go("prologue"); });
   stage.appendChild(v);
 }
 
