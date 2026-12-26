@@ -231,7 +231,7 @@ const CREW = [
   { id: "feng", name: "阿風", role: "航海長", subj: "數學", img: "C04", skill: "看懂風向、算出捷徑", hint: "數字和規律" },
   { id: "xia", name: "小夏", role: "談判官", subj: "國語", img: "C05", skill: "說服對手、聽出話裡的破綻", hint: "字面上的意思" },
   { id: "cao", name: "草草", role: "船醫", subj: "自然", img: "C06", skill: "治療船員、認識動植物", hint: "觀察生物和天氣" },
-  { id: "mo", name: "墨爺", role: "製圖師", subj: "社會", img: "", skill: "畫地圖、找到隱藏的島", hint: "地圖和方位" },
+  { id: "mo", name: "墨爺", role: "製圖師", subj: "社會", img: "C07", skill: "畫地圖、找到隱藏的島", hint: "地圖和方位" },
   { id: "leo", name: "里歐", role: "通譯", subj: "英語", img: "", skill: "和外國港口做生意", hint: "外國的線索" }
 ];
 const NEED_ACC = 70, NEED_N = 30;
@@ -270,10 +270,10 @@ const CAST = {
   grandpa: { n: "林海天爺爺", img: "C03" }, jen: { n: "珍姨（酒館老闆娘）", img: "C16" },
   baker: { n: "胖胖麵包師", img: "C19" }, fisher: { n: "懶洋洋漁夫", img: "C20" }, boy: { n: "港口小弟", img: "C21" },
   goon: { n: "黑帆小嘍囉", img: "C25" }, feng: { n: "阿風（航海長）", img: "C04" }, post: { n: "郵差", img: "C14" },
-  xia: { n: "小夏（談判官）", img: "C05" }, cao: { n: "草草（船醫）", img: "C06" }, mo: { n: "墨爺（製圖師）", img: "" }, leo: { n: "里歐（通譯）", img: "" },
+  xia: { n: "小夏（談判官）", img: "C05" }, cao: { n: "草草（船醫）", img: "C06" }, mo: { n: "墨爺（製圖師）", img: "C07" }, leo: { n: "里歐（通譯）", img: "" },
   barlo: { n: "黑帆船長 巴洛", img: "C11" }, princess: { n: "珊娜公主", img: "C10" }, butler: { n: "八爪管家", img: "C22" }, witch: { n: "海巫 紫藻婆婆", img: "C23" },
   crab: { n: "寄居蟹老闆 卡卡", img: "C24" }, lulu: { n: "人魚商人 露露", img: "" }, abu: { n: "見習水手 阿布", img: "" }, fog: { n: "霧之民", img: "" },
-  anchor: { n: "幽靈船長 老錨", img: "" }, lamp: { n: "燈籠婆婆", img: "" }
+  anchor: { n: "幽靈船長 老錨", img: "C12" }, lamp: { n: "燈籠婆婆", img: "" }
 };
 let typing = null;
 function say(lines, done) {
@@ -1254,7 +1254,7 @@ function chapter2End() {
 // =====================================================================
 const FOG = `<div class="fogfx"></div><div class="fogfx b"></div>`;
 Object.assign(CLUES, {
-  fogLog: { t: "爺爺的霧中航海日誌", d: "①往北 2 格 ②往東 3 格 ③（這頁被撕掉了）④往北 1 格。終點：從霧港燈塔往北 5 格、往東 4 格的黑礁石旁。", img: "" },
+  fogLog: { t: "爺爺的霧中航海日誌", d: "①往北 2 格 ②往東 3 格 ③（這頁被撕掉了）④往北 1 格。終點：從霧港往北 5 格、往東 4 格的黑礁石旁。", img: "" },
   handmirror: { t: "小手鏡", d: "幽靈船長室書桌抽屜裡的小鏡子，可以照出左右顛倒的字。", img: "" },
   mirrorText: { t: "牆上的鏡像字", d: "「櫃子的密碼藏在桌上的海圖裡。⚓＝4　🌙＝1　⭐＝7　🐟＝2。從月亮開始，照時鐘走的方向讀。」", img: "" },
   deskMap: { t: "桌上的舊海圖", d: "海圖的四個角落畫著符號：左上 🌙、右上 ⭐、右下 ⚓、左下 🐟。", img: "" },
@@ -1270,10 +1270,11 @@ async function evFogEnter() {
 // ── 霧港 ──
 SCENES.fogport = () => {
   ensure(); S.at = "fog"; S.flags.resume = "fogport"; save();
-  setBg("P02", FOG, "filter:grayscale(.75) brightness(.78) contrast(.85) blur(.6px)"); topbar("霧港");
-  const lamp = mark(30, 62, "🏮 燈籠婆婆", S.flags.fogLog ? "" : "new", talkLamp); lamp.style.zIndex = 9;
-  hot(78, 4, 14, 36, "霧港燈塔", () => say([{ t: "燈塔的光被濃霧吞掉了，只能照亮眼前一小片海。" }, ...(S.flags.fogLog ? [{ w: "hero", t: "爺爺的日誌說，要從這座燈塔出發……" }] : [])]), { seen: 1 });
-  hot(3, 70, 30, 16, "棧橋", () => say([{ t: "棧橋上的木板濕答答的。霧裡偶爾傳來「喀啦、喀啦」的聲音，好像有很多艘船在附近慢慢漂著。" }]), { seen: 1 });
+  setBg("P06", `<div class="fogfx b"></div>`); topbar("霧港");
+  const lamp = mark(32, 33, "🏮 燈籠婆婆", S.flags.fogLog ? "" : "new", talkLamp); lamp.style.zIndex = 9;
+  hot(25, 38, 14, 40, "燈籠婆婆", talkLamp, { always: 1, seen: S.flags.fogLog });
+  hot(65, 10, 30, 45, "霧裡的船影", () => say([{ t: "霧裡隱約有好幾艘大船的影子，可是一眨眼又看不清了。" }, ...(S.flags.fogLog ? [{ w: "hero", t: "爺爺的日誌說，要從霧港出發，照著指示開……" }] : [])]), { seen: 1 });
+  hot(52, 74, 17, 24, "小船", () => say([{ t: "棧橋邊繫著一艘小船。霧裡偶爾傳來「喀啦、喀啦」的聲音，好像有很多艘船在附近慢慢漂著。" }]), { seen: 1 });
   sign(46, 8, "🔧 造船廠", "修船・補給", openShip);
   sign(84, 52, "🗺️ 出航", "打開海圖", () => go("chart"));
   if (S.flags.fogLog) sign(62, 24, "🌫️ 霧中航行", S.flags.fleetFound ? "前往幽靈船" : "照日誌出發", () => go(S.flags.fleetFound ? "ghostship" : "fognav"), S.flags.fleetFound ? "" : "new");
@@ -1308,11 +1309,11 @@ SCENES.fognav = () => {
     let html = "";
     for (let r = 0; r < FN.R; r++) for (let c = 0; c < FN.C; c++) {
       const k = r + "," + c, rock = FN.rocks.includes(k), goal = r === FN.goal[0] && c === FN.goal[1], st = r === FN.start[0] && c === FN.start[1];
-      html += `<div class="tile ${rock ? "rock" : goal ? "goal" : trail.includes(k) ? "trail" : "fog"}">${goal ? "⚓" : st ? "🗼" : ""}${boat[0] === r && boat[1] === c ? `<img class="boat" src="${img(SHIP_IMG[tier()])}" alt="">` : ""}</div>`;
+      html += `<div class="tile ${rock ? "rock" : goal ? "goal" : trail.includes(k) ? "trail" : "fog"}">${goal ? "⚓" : st ? "🏮" : ""}${boat[0] === r && boat[1] === c ? `<img class="boat" src="${img(SHIP_IMG[tier()])}" alt="">` : ""}</div>`;
     }
     box.innerHTML = html;
     log.innerHTML = `<b>📜 爺爺的霧中航海日誌</b><br>① 往北 2 格<br>② 往東 3 格<br><span class="torn">③ （這頁被撕掉了……）</span><div class="chips">${mid.map(m => `<span>往${m}</span>`).join("") || "<i style='opacity:.6'>用下面的按鈕補上這一頁</i>"}</div>
-      ④ 往北 1 格<br><small>終點：從燈塔🗼往北 5 格、往東 4 格的黑礁石旁⚓</small>
+      ④ 往北 1 格<br><small>終點：從霧港🏮往北 5 格、往東 4 格的黑礁石旁⚓</small>
       <div class="row" style="gap:4px;margin-top:4px">${Object.keys(DIRS).map(d => `<button class="btn" data-d="${d}" style="padding:3px 9px">往${d}</button>`).join("")}<button class="btn red" data-z style="padding:3px 9px">⌫</button></div>
       <button class="btn gold" data-go style="margin-top:6px;width:100%">⛵ 照日誌出發！</button>`;
   };
@@ -1348,7 +1349,7 @@ function ghostFleetBg(cap) {
     <img src="${img(SHIP_IMG[tier()])}" style="position:absolute;left:40%;bottom:6%;width:18%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))" class="bobbing" alt="">${FOG}${cap ? `<div class="cg-cap">${esc(cap)}</div>` : ""}`;
 }
 function fleetAppears() {
-  setBg("", ghostFleetBg("幽靈艦隊從霧中現身"));
+  setBg("E07", `<div class="fogfx b"></div><div class="cg-cap">幽靈艦隊從霧中現身</div>`);
   setTimeout(() => say([
     { t: "船停在黑礁石旁。忽然，霧裡亮起了一盞、兩盞、十盞綠色的燈……" },
     { t: "一整隊半透明的幽靈船，從濃霧裡慢慢浮了出來！" },
@@ -1363,13 +1364,12 @@ function fleetAppears() {
 // ── 幽靈船甲板 ──
 SCENES.ghostship = () => {
   S.flags.resume = "ghostship"; save();
-  setBg("", `<div class="deck"><div class="sail"></div><div class="mast"></div></div>
-    <div class="lantern" style="left:14%;top:30%"></div><div class="lantern" style="left:82%;top:28%;animation-delay:-1s"></div><div class="lantern" style="left:60%;top:46%;animation-delay:-2s"></div>${FOG}`);
+  setBg("P07", `<div class="fogfx b"></div>${S.flags.memoryDone ? "" : `<img src="${img("C12t")}" alt="" style="position:absolute;left:59%;top:24%;width:15%;z-index:3;opacity:.82;filter:drop-shadow(0 0 14px rgba(140,220,255,.8))" class="bobbing">`}`);
   topbar("幽靈船・長風號");
-  hot(5, 50, 20, 40, "幽靈水手們", () => say([{ t: "幾個半透明的水手在甲板上發呆。" }, { t: "「我們好像……一直在找什麼東西。」「是什麼呢？想不起來了……」" }]), { seen: 1 });
-  hot(38, 50, 22, 40, "老錨船長", () => say(S.flags.memoryDone ? [{ w: "anchor", t: "我全都想起來了。謝謝你，海天的孫子。" }] : [{ w: "anchor", t: "我好像叫……老錨？這是我的船……長風號。可是，我在等誰呢……" }, { t: "（也許船長室裡，有能幫他想起來的東西。）" }]), { always: 1 });
-  hot(72, 46, 24, 44, "船長室", () => go("cabin"), { always: 1, seen: S.flags.memoryDone });
-  if (S.flags.memoryDone && !S.flags.frag3) hot(44, 18, 12, 24, "舵輪", wheelFragment, { always: 1 });
+  hot(4, 34, 32, 52, S.flags.memoryDone ? "水手們" : "幽靈水手們", () => say([{ t: "幾個半透明的水手在甲板上發呆。" }, { t: "「我們好像……一直在找什麼東西。」「是什麼呢？想不起來了……」" }]), { seen: 1 });
+  hot(59, 26, 15, 50, "老錨船長", () => say(S.flags.memoryDone ? [{ w: "anchor", t: "我全都想起來了。謝謝你，海天的孫子。" }] : [{ w: "anchor", t: "我好像叫……老錨？這是我的船……長風號。可是，我在等誰呢……" }, { t: "（也許船長室裡，有能幫他想起來的東西。）" }]), { always: 1 });
+  hot(77, 28, 19, 56, "船長室", () => go("cabin"), { always: 1, seen: S.flags.memoryDone });
+  if (S.flags.memoryDone && !S.flags.frag3) hot(43, 43, 15, 37, "舵輪", wheelFragment, { always: 1 });
   sign(6, 10, "⛵ 回霧港", "", () => go("fogport"));
   if (!S.flags.deckIntro) { S.flags.deckIntro = 1; save(); say([{ t: "你爬上幽靈船。甲板上掛著綠色的燈籠，霧在腳邊慢慢流過去。" }, { t: "船尾的牌子上寫著三個褪色的字：「長風號」。" }]); }
 };
@@ -1377,22 +1377,20 @@ SCENES.ghostship = () => {
 // ── 幽靈船長室：鏡像密室 ──
 SCENES.cabin = () => {
   S.flags.resume = "ghostship"; save();
-  setBg("R05", `<div style="position:absolute;inset:0;background:rgba(30,90,80,.38);mix-blend-mode:multiply"></div>${FOG}
-    <div class="mirror" style="left:3%;top:10%;width:12%;height:40%"></div>
-    <div class="walltext" style="left:20%;top:13%;width:46%">櫃子的密碼藏在桌上的海圖裡。<br>⚓＝4　🌙＝1　⭐＝7　🐟＝2<br>從月亮開始，照時鐘走的方向讀。</div>`, "filter:saturate(.55) brightness(.75) hue-rotate(-12deg)");
+  setBg("R09", `<div class="walltext" style="left:68%;top:12%;width:27%;font-size:clamp(9px,1.25vw,16px)">櫃子的密碼藏在<br>桌上的海圖裡。<br>⚓＝4　🌙＝1<br>⭐＝7　🐟＝2<br>從月亮開始，<br>照時鐘走的方向讀。</div>`);
   topbar("幽靈船長室");
   const has = id => S.clues.includes(id);
-  hot(20, 12, 46, 20, "發光的字", () => {
+  hot(68, 11, 27, 32, "發光的字", () => {
     if (!has("handmirror")) return say([{ t: "牆上浮著一行行發光的字，可是每個字都左右顛倒，看得頭好暈……" }, { w: "hero", t: "要是有一面能拿在手上的鏡子，對著照一照就好了。" }]);
     addClue("mirrorText"); say([{ t: "你拿出小手鏡對著牆照——鏡子裡的字變得清清楚楚！" }, { t: "「櫃子的密碼藏在桌上的海圖裡。⚓＝4　🌙＝1　⭐＝7　🐟＝2。從月亮開始，照時鐘走的方向讀。」" }]);
   }, { seen: has("mirrorText") });
-  hot(3, 10, 12, 40, "大鏡子", () => say([{ t: "一面華麗的大鏡子，可是被牢牢釘在牆上，拿不下來。" }, { t: "鏡子裡映著的是另一面牆，照不到那些發光的字。" }]), { seen: 1 });
-  hot(74, 2, 18, 30, "圓窗", () => say([{ t: "圓窗外只有一片灰白的霧。" }, { w: "hero", t: "奇怪……這個房間，跟爺爺的閣樓好像喔。" }]), { seen: 1 });
-  hot(76, 46, 22, 30, "書桌", () => {
+  hot(8, 4, 15, 64, "大鏡子", () => say([{ t: "一面華麗的大鏡子，可是被牢牢釘在牆上，拿不下來。" }, { t: "鏡子裡映著的是另一面牆，照不到那些發光的字。" }]), { seen: 1 });
+  hot(41, 10, 15, 27, "圓窗", () => say([{ t: "圓窗外只有一片灰白的霧。" }]), { seen: 1 });
+  hot(66, 48, 29, 28, "書桌", () => {
     const first = !has("handmirror"); addClue("handmirror"); addClue("deskMap");
     say([...(first ? [{ t: "書桌的抽屜裡有一面小手鏡！（得到「小手鏡」）" }] : []), { t: "桌上攤著一張舊海圖，四個角落各畫著一個符號：左上是 🌙、右上是 ⭐、右下是 ⚓、左下是 🐟。" }]);
   }, { seen: has("deskMap") });
-  hot(33, 50, 29, 36, "上鎖的櫃子", openCabinet, { always: 1, seen: S.flags.cabinet });
+  hot(35, 39, 26, 33, "上鎖的櫃子", openCabinet, { always: 1, seen: S.flags.cabinet });
   const rb = document.createElement("button"); rb.className = "btn red"; rb.textContent = "↩ 回甲板"; Object.assign(rb.style, { position: "absolute", left: "2%", bottom: "4%", zIndex: 21 }); rb.onclick = () => go("ghostship"); stage.appendChild(rb);
   if (!S.flags.cabinIntro) { S.flags.cabinIntro = 1; save(); say([{ t: "船長室裡瀰漫著淡綠色的光。牆上浮著一行行發光的字，角落有一個上了密碼鎖的櫃子。" }]); }
 };
@@ -1458,8 +1456,7 @@ function memoryPuzzle() {
   draw(); stage.appendChild(v);
 }
 function memoryBack() {
-  setBg("", `<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#fff3c4 0%,#c9b98a 35%,#5d6f72 75%)"></div>${FOG}
-    <div class="photo"><img src="${img("E03")}" alt=""><b>老錨與海天，永遠的夥伴</b></div><div class="cg-cap">老錨想起來了</div>`);
+  setBg("E08", `<div class="cg-cap">老錨想起來了</div>`);
   setTimeout(() => say([
     { t: "老錨捧著老照片，一頁一頁地讀著日誌。一滴眼淚落下來——霧，從他身上慢慢散開了。" },
     { w: "anchor", t: "我想起來了……我是老錨。林海天是我最好的朋友。" },
