@@ -540,6 +540,18 @@
   /* ───────── 後台 ───────── */
   .dash-table-wrap { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
   /* 老師艦橋 */
+  .lg-dist { display: flex; gap: 8px; align-items: flex-end; height: 150px; padding: 8px 6px 0; background: rgba(255,255,255,.04); border-radius: 12px; }
+  .lg-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+  .lg-col i { display: block; width: 70%; min-height: 3px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #38bdf8, #0369a1); }
+  .lg-col i.zero { background: rgba(148,163,184,.45); } .lg-col i.win { background: linear-gradient(180deg, #fde047, #ca8a04); }
+  .lg-col small { font-size: .75rem; white-space: nowrap; opacity: .85; } .lg-n { font-weight: 900; font-size: .9rem; }
+  .lg-table { width: 100%; border-collapse: collapse; font-size: .88rem; } .lg-table th { text-align: left; font-size: .78rem; opacity: .75; padding: 4px 6px; white-space: nowrap; }
+  .lg-table td { padding: 6px; border-top: 1px solid rgba(148,163,184,.25); vertical-align: middle; }
+  .lg-name { font-weight: 800; white-space: nowrap; } .lg-name small { display: block; font-weight: 600; opacity: .6; font-size: .72rem; }
+  .lg-track { display: flex; gap: 3px; min-width: 180px; } .lg-seg { display: inline-block; flex: 1; height: 12px; min-width: 18px; border-radius: 4px; background: rgba(148,163,184,.25); }
+  .lg-seg.done { background: #22c55e; } .lg-seg.now { background: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,.35); }
+  .lg-legend .lg-seg { flex: none; width: 22px; vertical-align: middle; } .lg-legend { font-size: .78rem; opacity: .85; margin-bottom: 4px; }
+  .lg-status { font-size: .78rem; margin-top: 3px; opacity: .9; } .lg-num { white-space: nowrap; font-size: .82rem; } .lg-ally { white-space: nowrap; font-size: 1rem; letter-spacing: 1px; }
   .bridge-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
   .bridge-tabs button { padding: 6px 12px; font-size: .85rem; }
   .mail-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #ef4444; color: #fff; font-size: .72rem; font-weight: 900; line-height: 18px; text-align: center; }
@@ -8580,7 +8592,7 @@ const net = {
 const bridgeState = { rules: null, unread: 0, tab: "overview", season: "final", subject: "", unit: "全部", sort: "wrong",
   peer: null, threads: [], msgs: [], pace: null, mistakes: null, picked: new Set(),
   reportsN: 0, reports: null, repBank: {}, repFilter: "待處理", repGroups: [], repEdit: "" };
-const BRIDGE_TABS_ALL = [["overview", "🧭 總覽"], ["reports", "🚩 題目回報"], ["islands", "🏝️ 島嶼開關"], ["rules", "🏴‍☠️ 航海規則"], ["coins", "🪙 發金幣"], ["dm", "📩 私訊"], ["pace", "⛓️ 亂答紀錄"], ["conduct", "🛡️ 使用規範"], ["mistakes", "📚 分科錯題"], ["exam", "📝 出考卷"]];
+const BRIDGE_TABS_ALL = [["overview", "🧭 總覽"], ["reports", "🚩 題目回報"], ["islands", "🏝️ 島嶼開關"], ["rules", "🏴‍☠️ 航海規則"], ["coins", "🪙 發金幣"], ["dm", "📩 私訊"], ["pace", "⛓️ 亂答紀錄"], ["conduct", "🛡️ 使用規範"], ["mistakes", "📚 分科錯題"], ["exam", "📝 出考卷"], ["legend", "🏴‍☠️ 傳說進度"]];
 const BRIDGE_TABS = FINAL ? BRIDGE_TABS_ALL : BRIDGE_TABS_ALL.filter(t => t[0] === "islands" || t[0] === "reports");
 const DEFAULT_RULES = { pirateOn: true, afterSchoolOnly: false, schoolStart: "07:40", schoolEnd: "16:00", eventsOn: true, closed: [], openStart: "06:30", openEnd: "22:00", sessionMin: 60, dailyMin: 120, restMin: 10, fastOn: true, balanceOn: true, balanceN: 3, worldOn: false, worldSessions: 5, worldAcc: 70, worldMin: 20, zombieOn: true, worldMusic: "auto", worldWeather: "sunny", worldTheme: "meadow", worldStart: "00:00", worldEnd: "23:59", worldDays: [0, 1, 2, 3, 4, 5, 6] };
 // ── 系統開放時間：學生只能在每天 openStart～openEnd 進入；關閉前 5 分鐘提醒，時間到自動登出 ──
@@ -8752,6 +8764,55 @@ function bridgeShell(body) {
   return `<h2 style="margin-top:0;">⚓ 老師艦橋 <small style="font-size:.8rem; opacity:.75">${FINAL ? "期末航線的指揮台" : "期中航線"}</small></h2>
     <div class="bridge-tabs">${bridgeTabs().map(([k, l]) => `<button class="${bridgeState.tab === k ? "btn-primary" : "btn-ghost"}" onclick="bridgeState.tab='${k}'; renderBridge();">${l}${k === "dm" ? ` <span class="mail-badge" ${bridgeState.unread ? "" : "hidden"}>${bridgeState.unread}</span>` : ""}${k === "reports" ? ` <span class="mail-badge report-badge" ${bridgeState.reportsN ? "" : "hidden"}>${bridgeState.reportsN}</span>` : ""}</button>`).join("")}</div>
     <div id="bridge-body">${body}</div>`;
+}
+// ════════ 🏴‍☠️ 寶藏海傳說進度：每位學生到哪一章、在哪裡、交了哪些夥伴 ════════
+const LG_STAGES = ["未開始", "第一章", "第二章", "第三章", "第四章", "第五章", "破關"];
+const LG_CH = ["", "爺爺的羅盤", "失去聲音的公主", "霧中的幽靈艦隊", "黑帆的真相", "五維度方舟"];
+const LG_SCENE = { title: "標題畫面", prologue: "序章", attic: "爺爺的閣樓", port: "晨曦港", tavern: "酒館", square: "港口廣場", lighthouse: "燈塔島", lamproom: "燈塔頂樓", chart: "海圖", island: "無人島", coralport: "珊瑚港", maze: "洋流迷宮", palace: "海底宮殿", mural: "壁畫廳", treasury: "寶庫", fogport: "霧港", fognav: "霧中航行", ghostship: "幽靈船", cabin: "幽靈船長室", fortress: "藍鯨要塞", brig: "要塞牢房", office: "司令辦公室", cove: "海盜灣", lava: "熔岩火島", forge: "鍛造工坊", ice: "極光冰港", iceslide: "冰上滑行", sky: "天鯨之海", skyisle: "隱藏浮空島", gate: "方舟大門", library: "記憶圖書館" };
+const LG_END = { legend: "傳說的航海家", king: "海之王者", lone: "孤獨的英雄" };
+function lgInfo(p) {
+  if (!p) return { stage: 0, frag: 0 };
+  const f = p.flags || {}, done = [1, 2, 3, 4, 5].filter(k => f["ch" + k]).length;
+  const frag = f.frag5 ? 5 : f.frag4 ? 4 : f.frag3 ? 3 : f.ch2 ? 2 : f.ch1 ? 1 : 0;
+  return { stage: f.ch5 ? 6 : done + 1, frag, f, where: LG_SCENE[f.resume || p.scene] || LG_SCENE[p.scene] || "" };
+}
+function lgAgo(ts) {
+  if (!ts) return "—"; const m = Math.floor((Date.now() - ts) / 60000);
+  return m < 1 ? "剛剛" : m < 60 ? m + " 分鐘前" : m < 1440 ? Math.floor(m / 60) + " 小時前" : Math.floor(m / 1440) + " 天前";
+}
+function legendProgressHtml() {
+  const st = bridgeState.lgView || (bridgeState.lgView = { sort: "stage", cls: "" });
+  const all = (bridgeState.legend || []).filter(r => !isTestAcc(r.name));
+  const classes = [...new Set(all.map(r => r.cls).filter(Boolean))].sort();
+  const list = all.filter(r => !st.cls || r.cls === st.cls).map(r => Object.assign({}, r, lgInfo(r.p)));
+  const cmp = { stage: (a, b) => b.stage - a.stage || b.frag - a.frag || a.name.localeCompare(b.name, "zh-Hant"), name: (a, b) => a.name.localeCompare(b.name, "zh-Hant", { numeric: true }), recent: (a, b) => ((b.p && b.p.ts) || 0) - ((a.p && a.p.ts) || 0) }[st.sort];
+  list.sort(cmp);
+  const cnt = LG_STAGES.map((_, i) => list.filter(r => r.stage === i).length), max = Math.max(1, ...cnt);
+  const played = list.filter(r => r.stage > 0).length;
+  const week = list.filter(r => r.p && r.p.ts && Date.now() - r.p.ts < 7 * 864e5).length;
+  const ally = f => [["mermaidAlly", "🧜", "海底王國"], ["pirateAlly", "🏴‍☠️", "黑帆"], ["smithFriend", "🔨", "鍛造城"], ["iceFriend", "❄️", "冰港"]].map(([k, i, n]) => `<span title="${n}" style="opacity:${f && f[k] ? 1 : .18}">${i}</span>`).join("");
+  const row = r => {
+    const f = r.f || {};
+    const track = LG_STAGES.slice(1).map((lab, i) => { const k = i + 1, cls = r.stage > k || r.stage === 6 ? "done" : r.stage === k ? "now" : ""; return `<i class="lg-seg ${cls}" title="${lab}${k <= 5 ? "〈" + LG_CH[k] + "〉" : ""}"></i>`; }).join("");
+    const status = r.stage === 0 ? `<span style="opacity:.6">還沒開始</span>` : r.stage === 6 ? `🏆 破關・${escapeHtml(LG_END[f.ending] || "")}${f.endings ? `（看過 ${Object.keys(f.endings).length}/3 種）` : ""}` : `${LG_STAGES[r.stage]}〈${LG_CH[r.stage]}〉・${escapeHtml(r.where || "")}`;
+    return `<tr><td class="lg-name">${escapeHtml(r.name)}${isAdmin() && !st.cls ? `<small>${escapeHtml(r.cls)}</small>` : ""}</td>
+      <td><div class="lg-track">${track}</div><div class="lg-status">${status}</div></td>
+      <td class="lg-num">${r.stage ? `🗺️ ${r.frag}/5` : ""}</td><td class="lg-ally">${r.stage ? ally(f) : ""}</td>
+      <td class="lg-num">${r.stage ? `💡${r.p.hints || 0}・❌${r.p.wrong || 0}` : ""}</td>
+      <td class="lg-num" style="${r.p && r.p.ts && Date.now() - r.p.ts > 7 * 864e5 ? "color:var(--danger)" : ""}">${r.p ? lgAgo(r.p.ts) : ""}</td></tr>`;
+  };
+  return `<div class="lore-box">每位學生在《寶藏海傳說》玩到哪裡。資料來自雲端存檔，學生玩的時候約 3 秒內會更新；<button class="btn-ghost" style="padding:2px 10px" onclick="bridgeState.legend=null; renderBridge();">🔄 重新整理</button>
+      ${LEGEND_OPEN ? "" : `<br>⚠️ 遊戲目前還沒開放給學生（只有老師進得去），所以學生都會是「未開始」。`}</div>
+    <div class="tiles bridge-kpis"><div class="tile-kpi"><b>${played} / ${list.length}</b><span>已經開始玩</span></div><div class="tile-kpi"><b>${cnt[6]}</b><span>已經破關</span></div><div class="tile-kpi"><b>${week}</b><span>這 7 天有玩</span></div></div>
+    <h3 style="margin-bottom:6px">📊 全班進度分布</h3>
+    <div class="lg-dist">${LG_STAGES.map((lab, i) => `<div class="lg-col"><span class="lg-n">${cnt[i]}</span><i style="height:${Math.round(cnt[i] / max * 100)}%" class="${i === 0 ? "zero" : i === 6 ? "win" : ""}"></i><small>${lab}</small></div>`).join("")}</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:14px 0 6px">
+      <h3 style="margin:0; flex:1">🧭 每位學生的進度</h3>
+      ${isAdmin() && classes.length > 1 ? `<select onchange="bridgeState.lgView.cls=this.value; renderBridge();"><option value="">全部班級</option>${classes.map(c => `<option ${st.cls === c ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}</select>` : ""}
+      ${[["stage", "依進度"], ["name", "依姓名"], ["recent", "最近玩的"]].map(([k, l]) => `<button class="${st.sort === k ? "btn-primary" : "btn-ghost"}" style="padding:4px 10px" onclick="bridgeState.lgView.sort='${k}'; renderBridge();">${l}</button>`).join("")}
+    </div>
+    <div class="lg-legend"><i class="lg-seg done"></i> 已完成 <i class="lg-seg now"></i> 正在玩 <i class="lg-seg"></i> 還沒到　｜　夥伴：🧜 海底王國 🏴‍☠️ 黑帆 🔨 鍛造城 ❄️ 冰港（灰色＝還沒交到）　｜　超過 7 天沒玩會標紅色</div>
+    <div style="overflow-x:auto"><table class="lg-table"><thead><tr><th>學生</th><th>進度（第一章 → 第五章 → 破關）</th><th>碎片</th><th>夥伴</th><th>提示・猜錯</th><th>最後遊玩</th></tr></thead><tbody>${list.map(row).join("") || `<tr><td colspan="6" class="empty-note">沒有學生資料</td></tr>`}</tbody></table></div>`;
 }
 function bridgeLoading() { return `<div class="spinner"></div><div class="empty-note">正在讀取…</div>`; }
 function bridgeError(e) { return `<div class="empty-note">⚠️ ${escapeHtml(e.message)}${/未知的動作/.test(e.message) ? "<br>（雲端 Apps Script 還沒更新成新版，請先貼上新的程式碼並重新部署）" : ""}</div>`; }
@@ -9303,6 +9364,9 @@ async function renderBridge() {
       bridgeState.threads = (await bridgeCall("dmList")).threads || [];
       set(dmTeacherHtml());
       if (bridgeState.peer) refreshDm();
+    } else if (t === "legend") {
+      if (!bridgeState.legend || Date.now() - (bridgeState.legendAt || 0) > 60000) { set(bridgeLoading()); bridgeState.legend = (await bridgeCall("legendAll")).list || []; bridgeState.legendAt = Date.now(); }
+      set(legendProgressHtml());
     } else if (t === "pace") {
       set(bridgeLoading());
       bridgeState.pace = (await bridgeCall("paceList")).rows;
@@ -10051,6 +10115,7 @@ function demoBridge(op, d) {
     db.pace.push({ t: nowStr(), name: d._from, reason: { same: "連續點同一個位置", streak: "連錯 8 題", streakWarn: "連錯 6 題（警告）" }[d.reason] || "太快作答", count: d.count, act, by: "系統" }); save(); return {};
   }
   if (op === "paceList") return { rows: db.pace };
+  if (op === "legendAll") return { list: studentsList().map(a => { const s = load("508_LEGEND_SAVE_" + a.name, null); return { name: a.name, cls: accClass(a), p: s && s.hero ? s : null }; }) };
   if (op === "unlock") { db.pace.push({ t: nowStr(), name: d.to, reason: "老師解除", count: 0, act: "解除扣押並重新計算", by: session.user.name }); db.unl[d.to] = Date.now(); save(); return {}; }
   if (op === "mistakes") {
     const want = d.season !== "mid", byQ = {};
