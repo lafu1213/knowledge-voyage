@@ -204,6 +204,11 @@
   .ore small { font-size: .55em; font-weight: 900; } .ore.pk { box-shadow: 0 0 0 3px #d93a2b; }
   .tile.ice { background: linear-gradient(135deg, rgba(235,248,255,.85), rgba(170,210,240,.7)); cursor: default; }
   .tile.berg { background: radial-gradient(circle at 40% 30%, #ffffff, #bfe3f7 60%, #7fb3d8); cursor: default; }
+  .lamps { display: flex; gap: 4%; justify-content: center; margin: 12px 0; }
+  .lampb { cursor: pointer; font-size: clamp(30px, 6vw, 62px); background: #2a2f3a; border: 3px solid #6b4314; border-radius: 16px; padding: 6px 10px; filter: grayscale(1) brightness(.6); transition: filter .25s, box-shadow .25s; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .lampb small { font-size: .3em; color: #fff; font-weight: 900; }
+  .lampb.on { filter: none; background: #4a3016; box-shadow: 0 0 26px rgba(255,200,90,.9); }
+  .tablet { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3; background: linear-gradient(180deg, #d9d4c7, #a9a393); border: 4px solid #6e6656; border-radius: 40% 40% 10px 10px / 18% 18% 10px 10px; padding: 3% 4%; text-align: center; font-weight: 900; font-size: clamp(12px, 1.9vw, 22px); line-height: 1.8; color: #3b3326; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 </style>
 </head>
 <body>
@@ -243,9 +248,9 @@ function save() { S.ts = Date.now(); store(SAVE_KEY, S); cloudSave(); }
 // 船：跟大航海的等級一樣的四種船
 const SHIPS = [
   { lv: 1, name: "小舢舨", icon: "🛶", hp: 60, hold: 2, crew: 1, sea: "晨曦群島、珊瑚迷宮" },
-  { lv: 20, name: "單桅帆船", icon: "⛵", hp: 100, hold: 4, crew: 2, sea: "＋霧鎖海峽、風暴之角" },
-  { lv: 60, name: "雙桅大帆船", icon: "🚢", hp: 160, hold: 6, crew: 3, sea: "＋熔岩火島、冰晶北洋、天鯨之海（要有傳說船首像和極光星圖）" },
-  { lv: 120, name: "黃金旗艦", icon: "🛳️", hp: 240, hold: 10, crew: 5, sea: "全部的海域，船身最堅固" }
+  { lv: 20, name: "單桅帆船", icon: "⛵", hp: 100, hold: 4, crew: 2, sea: "霧鎖海峽、風暴之角可以直接開過去" },
+  { lv: 60, name: "雙桅大帆船", icon: "🚢", hp: 160, hold: 6, crew: 3, sea: "熔岩火島、冰晶北洋、天鯨之海可以直接開過去，航程少 1 天" },
+  { lv: 120, name: "黃金旗艦", icon: "🛳️", hp: 240, hold: 10, crew: 5, sea: "全部直達，還飛得到天鯨之海的隱藏浮空島" }
 ];
 // 航海士：各科答對率 70%、至少答 30 題就會出現在酒館
 const CREW = [
@@ -294,7 +299,7 @@ const CAST = {
   xia: { n: "小夏（談判官）", img: "C05" }, cao: { n: "草草（船醫）", img: "C06" }, mo: { n: "墨爺（製圖師）", img: "C07" }, leo: { n: "里歐（通譯）", img: "C08" },
   barlo: { n: "黑帆船長 巴洛", img: "C11" }, princess: { n: "珊娜公主", img: "C10" }, butler: { n: "八爪管家", img: "C22" }, witch: { n: "海巫 紫藻婆婆", img: "C23" },
   crab: { n: "寄居蟹老闆 卡卡", img: "C24" }, lulu: { n: "人魚商人 露露", img: "" }, abu: { n: "見習水手 阿布", img: "" }, fog: { n: "霧之民", img: "" },
-  anchor: { n: "幽靈船長 老錨", img: "C12" }, lamp: { n: "燈籠婆婆", img: "" },
+  anchor: { n: "幽靈船長 老錨", img: "C12" }, lamp: { n: "燈籠婆婆", img: "" }, ferry: { n: "提燈船的船夫", img: "" },
   tiewei: { n: "藍鯨艦隊司令 鐵崴", img: "C13" }, guard: { n: "愛睏的守衛", img: "C26" }, soldier: { n: "藍鯨士兵", img: "" }, pirate: { n: "黑帆水手", img: "C25" },
   smith: { n: "鍛造師 老鐵鎚", img: "" }, apprentice: { n: "學徒 小火", img: "" }, aurora: { n: "天文學家 歐若拉", img: "" }, skywhale: { n: "天鯨", img: "" }, fogking: { n: "霧之王", img: "C15" }
 };
@@ -366,7 +371,7 @@ function openShip() {
   const v = document.createElement("div"); v.className = "veil";
   v.innerHTML = `<div class="panel"><button class="btn red x" data-x>✕</button><h2>⚓ 我的船</h2>
     <div class="ship-card"><div class="big">${sh.icon}</div><div style="flex:1"><b style="font-size:1.2em">${esc(sh.name)}</b>（大航海 Lv.${myLv()}）
-      <p>船身 ${sh.hp}・貨艙 ${sh.hold} 格・可帶航海士 ${sh.crew} 位</p><p>能去的海域：${esc(sh.sea)}</p>
+      <p>船身 ${sh.hp}・貨艙 ${sh.hold} 格・可帶航海士 ${sh.crew} 位</p><p>${esc(sh.sea)}</p><p style="opacity:.75">（船不夠大也去得了，只是要先完成一個「繞路任務」。）</p>
       ${next ? `<p>⬆️ 大航海再升到 <b>Lv.${next.lv}</b>，就能換成 <b>${next.icon} ${esc(next.name)}</b>，去更遠的海！</p>` : `<p>🌟 已經是最強的船了！</p>`}</div></div>
     <h2 style="margin-top:14px">🍺 航海士</h2><p>在大航海把某一科練到答對率 ${NEED_ACC}%（至少 ${NEED_N} 題），那一科的航海士就會加入你的船。</p>
     <div class="cards">${CREW.map(c => { const st = crewState(c); return `<div class="card ${st.on ? "" : "off"}">${c.img ? `<img src="${img(c.img)}" alt="">` : `<div style="font-size:32px">❔</div>`}<div><b>${esc(c.name)}・${esc(c.role)}</b>${esc(c.subj)}：${st.n ? st.pct + "%（" + st.n + " 題）" : "還沒練習"}<br>${st.on ? "✅ 已加入：" + esc(c.skill) : "🔒 " + esc(c.subj) + "答對率 " + NEED_ACC + "%"}</div></div>`; }).join("")}</div>
@@ -675,6 +680,7 @@ function resupply() {
 // 發現物圖鑑
 const DISC = {
   D04: { n: "飛魚", d: "胸鰭又大又長，像翅膀一樣張開，能在海面上滑翔好幾十公尺，躲開大魚。", where: "在晨曦群島附近的海上……" },
+  P12: { n: "天鯨之歌", d: "浮空島上會唱歌的貝殼，裡面是天鯨一千年來唱過的歌。只有黃金旗艦飛得到那裡。", where: "只有黃金旗艦（Lv.120）才飛得到的地方……" },
   D06: { n: "海豚群", d: "海豚是哺乳類，用肺呼吸，喜歡成群跟著船頭的浪花游泳。", where: "在溫暖的海上，常常跟著船……" }
 };
 function addFound(k) { if (!S.found.includes(k)) { S.found.push(k); save(); toast(`📖 新的發現物：<b>${esc(DISC[k].n)}</b>`); } }
@@ -694,7 +700,7 @@ const PLACES = {
 };
 const ROUTE = { "dawn-light": 1, "dawn-island": 2, "coral-dawn": 3, "coral-light": 2, "coral-island": 2, "island-light": 2, "coral-fog": 3, "dawn-fog": 4, "fog-light": 3, "fog-island": 4, "fog-whale": 3, "coral-whale": 4, "dawn-whale": 5, "light-whale": 5, "island-whale": 5, "cove-whale": 1, "cove-fog": 3, "coral-cove": 4, "cove-dawn": 5, "cove-light": 5, "cove-island": 5, "lava-whale": 3, "cove-lava": 3, "coral-lava": 3, "dawn-lava": 4, "fog-lava": 4, "lava-light": 4, "island-lava": 3, "fog-ice": 3, "dawn-ice": 4, "ice-light": 3, "coral-ice": 4, "ice-whale": 5, "ice-lava": 6, "ice-island": 5, "cove-ice": 6, "fog-sky": 3, "ice-sky": 3, "lava-sky": 4, "sky-whale": 3, "dawn-sky": 5, "coral-sky": 4, "light-sky": 4, "island-sky": 6, "cove-sky": 4 };
 const LOCKED_SEAS = [["霧鎖海峽", 47, 41, 20], ["風暴之角", 83, 47, 20], ["冰晶北洋", 22, 26, 60], ["熔岩火島", 74, 75, 60], ["天鯨之海", 50, 12, 120]];
-function days(a, b) { const d = ROUTE[[a, b].sort().join("-")] || 2; return hasCrew("feng") ? Math.max(1, d - 1) : d; }
+function days(a, b) { const d = ROUTE[[a, b].sort().join("-")] || 2; return Math.max(1, d - (hasCrew("feng") ? 1 : 0) - (tier() >= 2 ? 1 : 0)); }
 function seaPanel() {
   const mx = supplyMax(), pc = (v, m) => Math.max(0, Math.min(100, Math.round(v / m * 100)));
   return `📅 第 ${S.day} 天・💰 ${S.gold}<br>🍞 糧食 ${S.food}/${mx}<div class="bar"><i style="width:${pc(S.food, mx)}%"></i></div>
@@ -707,7 +713,7 @@ SCENES.chart = () => {
   ensure(); S.flags.resume = "chart"; save();
   setBg("M01"); topbar("寶藏海・海圖");
   const p = document.createElement("div"); p.className = "seapanel"; p.id = "seapanel"; p.innerHTML = seaPanel(); stage.appendChild(p);
-  LOCKED_SEAS.filter(([n]) => !(n === "霧鎖海峽" && S.flags.ch2) && !(n === "風暴之角" && S.flags.ch3) && !(S.flags.ch4 && /冰晶|熔岩|天鯨/.test(n))).forEach(([n, x, y, lv]) => mark(x, y, "🔒 " + n, "lock", () => toast(myLv() < lv ? `🔒 ${n}：要有 <b>${SHIPS.find(s => s.lv === lv).name}</b>（大航海 Lv.${lv}）才進得去！<br>回大航海努力升級吧！` : `🌫️ 你的船已經能去${n}了！這片海的故事，下一版開放。`, 3400)));
+  LOCKED_SEAS.filter(([n]) => !(n === "霧鎖海峽" && S.flags.ch2) && !(n === "風暴之角" && S.flags.ch3) && !(S.flags.ch4 && /冰晶|熔岩|天鯨/.test(n))).forEach(([n, x, y, lv]) => mark(x, y, "🔒 " + n, "lock", () => toast(`🔒 ${n}：故事還沒走到這裡喔！${myLv() < lv ? `<br>（大航海升到 Lv.${lv}、換成 <b>${SHIPS.find(s => s.lv === lv).name}</b>，到時候可以直接開過去）` : ""}`, 3400)));
   Object.entries(PLACES).forEach(([k, P]) => {
     if (P.hidden && P.hidden()) return;
     const here = k === S.at, isNew = k === "coral" && !S.flags.coralIntro || k === "island" && !S.flags.abu || k === "fog" && !S.flags.ch3 || k === "whale" && !S.flags.frag4 || k === "cove" && !S.flags.ch4 || k === "lava" && !S.items.figurehead || k === "ice" && !S.items.starChart || k === "sky" && !S.flags.ch5;
@@ -717,28 +723,100 @@ SCENES.chart = () => {
   sh.style.left = PLACES[S.at].x + "%"; sh.style.top = PLACES[S.at].y + "%"; stage.appendChild(sh);
   if (!S.flags.chartIntro) {
     S.flags.chartIntro = 1; save();
-    return say([{ w: "hero", t: "這就是爺爺的海圖！羅盤的指針，正指著南方的珊瑚港。" }, { t: "點港口或島嶼就能出航。每航行一天，會用掉一份糧食和一份淡水。" }, { t: "畫著鎖頭的海域，要更大的船才去得了——在大航海升級，船就會跟著變大！" }]);
+    return say([{ w: "hero", t: "這就是爺爺的海圖！羅盤的指針，正指著南方的珊瑚港。" }, { t: "點港口或島嶼就能出航。每航行一天，會用掉一份糧食和一份淡水。" }, { t: "畫著鎖頭的海域，故事走到那裡就會打開。在大航海升級，船越大，路就越好走！" }]);
   }
   if (S.flags.ch4 && !S.flags.ch5Intro) ch5Intro();
 };
 function canGo(lv) { return myLv() >= lv || !!(PASS && PASS.role === "teacher"); }
-function planTrip(to) {
-  const d = days(S.at, to), P = PLACES[to];
-  if (to === "fog" && !canGo(20)) return say([{ t: "霧鎖海峽的浪又高又急，小舢舨一進去就會被打翻！" }, { t: `要有 ⛵ 單桅帆船（大航海 Lv.20）才能駛進霧鎖海峽。你現在是 Lv.${myLv()}，回大航海努力升級吧！` }]);
-  if (to === "whale" && !canGo(20)) return say([{ t: "風暴之角一年到頭打雷下雨，浪高得像一座山！" }, { t: `要有 ⛵ 單桅帆船（大航海 Lv.20）才闖得過去。你現在是 Lv.${myLv()}，回大航海努力升級吧！` }]);
+// 等級不卡關：船夠大就直接開過去；不夠大就走「繞路任務」
+const NEED_LV = { fog: 20, whale: 20, lava: 60, ice: 60 };
+let teacherMode = null;
+function lowLv(lv) {
+  if (myLv() >= lv) return Promise.resolve(false);
+  if (!(PASS && PASS.role === "teacher")) return Promise.resolve(true);
+  if (teacherMode) return Promise.resolve(teacherMode === "detour");   // 老師選過一次，這次開遊戲就都照這樣
+  return new Promise(r => choose([["👩‍🏫 老師試玩：直接開過去", () => { teacherMode = "direct"; r(false); }], ["🧒 體驗學生的繞路任務", () => { teacherMode = "detour"; r(true); }]]));
+}
+async function planTrip(to) {
+  const P = PLACES[to];
   if (to === "whale" && S.flags.frag4 && !S.flags.ch4) return say([{ t: "藍鯨要塞的砲台全都對準了海面，士兵們正在到處找你……" }, { w: "hero", t: "現在靠過去太危險了！先在海盜灣跟巴洛商量吧。" }]);
-  if ((to === "lava" || to === "ice" || to === "sky") && !canGo(60)) return say([{ t: `${P.n}太遠、太危險了，單桅帆船撐不住！` }, { t: `要有 🚢 雙桅大帆船（大航海 Lv.60）才去得了。你現在是 Lv.${myLv()}，回大航海努力升級吧！` }]);
   if (to === "sky" && !(S.items.figurehead && S.items.starChart)) return say([{ t: "天鯨之海在雲的上面，普通的船根本飛不上去……" }, { t: `還需要：${S.items.figurehead ? "" : "🔨 熔岩火島的「傳說船首像」　"}${S.items.starChart ? "" : "❄️ 極光冰港的「極光星圖」"}` }]);
-  if ((to === "lava" || to === "ice" || to === "sky") && myLv() < 60) toast("（老師試玩：略過船隻等級限制）", 2600);
-  if ((to === "fog" || to === "whale") && myLv() < 20) toast("（老師試玩：略過船隻等級限制）", 2600);
-  if (S.food < d || S.water < d) return say([{ t: `去${P.n}要航行 ${d} 天，可是糧食或淡水不夠了！` }, { t: "先回有造船廠的港口（晨曦港、珊瑚港）補給吧。" }]);
+  const need = NEED_LV[to];
+  if (need && !S.flags["route_" + to] && await lowLv(need)) { if (!(await detour(to))) return; }
+  if (to === "sky" && !S.flags.whaleDone) { S.flags.skyLow = (await lowLv(60)) ? 1 : 0; save(); }
+  const d = days(S.at, to);
+  if (S.food < d || S.water < d) return say([{ t: `去${P.n}要航行 ${d} 天，可是糧食或淡水不夠了！` }, { t: "先回有造船廠的港口補給吧。" }]);
   if (S.hull < 25) return say([{ t: "船身破破爛爛的，這樣出海太危險了！先到港口的造船廠修船吧。" }]);
   const v = document.createElement("div"); v.className = "veil";
   v.innerHTML = `<div class="panel" style="width:min(70%,560px); text-align:center"><h2>⛵ 前往${esc(P.n)}？</h2>
-    <p>航程 ${d} 天${hasCrew("feng") ? "（航海長阿風算出了捷徑，少走 1 天！）" : ""}<br>會用掉 🍞 ${d} 份糧食、💧 ${d} 份淡水</p>
+    <p>航程 ${d} 天${hasCrew("feng") ? "（航海長阿風算出了捷徑，少走 1 天！）" : ""}${tier() >= 2 ? "（大帆船跑得快，少走 1 天！）" : ""}<br>會用掉 🍞 ${d} 份糧食、💧 ${d} 份淡水</p>
     <div class="row" style="justify-content:center"><button class="btn gold" data-go>⚓ 出航！</button><button class="btn red" data-x>取消</button></div></div>`;
   v.onclick = e => { if (e.target === v || e.target.dataset.x != null) v.remove(); if (e.target.dataset.go != null) { v.remove(); sail(to, d); } };
   stage.appendChild(v);
+}
+// 繞路任務（回傳 true 才能出發）
+async function detour(to) {
+  const P = PLACES[to], sh = myShip().name;
+  if (to === "fog") {
+    await sayP([{ t: `霧鎖海峽的浪又高又急，${sh}一進去就會被打翻……` }, { t: "這時，霧裡飄來一盞燈籠——是一艘掛滿燈籠的小船！" },
+      { w: "ferry", t: "小船長，你的船太小，進不了霧。幫我把船頭的四盞燈籠全部點亮，我的提燈船就能帶你穿過去！" }]);
+    if (!(await lampPuzzle())) return false;
+    S.flags.route_fog = 1; save();
+    await sayP([{ w: "ferry", t: "四盞燈全亮了！跟緊我，別走散囉。以後你要進霧，我都在海峽口等你。" }]);
+    return true;
+  }
+  if (to === "whale") {
+    S.flags.route_whale = 1; save();
+    await sayP([{ t: `風暴之角一年到頭打雷下雨，${sh}根本闖不過去……` }, { t: "一艘藍鯨艦隊的巡邏艦剛好經過，答應讓你跟在它後面，一起穿過暴風圈。" }]);
+    return true;
+  }
+  if (to === "lava" || to === "ice") {
+    await sayP([{ t: `${P.n}太遠了，${sh}撐不了這麼長的航程……` }, { t: "這時，長風號從後面開了過來。" },
+      { w: "anchor", t: "孩子！長風號可以用纜繩拖著你的船過去。只是遠航要很多補給，你能幫點忙嗎？" }]);
+    const pick = await new Promise(r => choose([["💰 付 30 金幣的補給費", () => r("gold")], ["⚔️ 幫長風號打退擋路的海盜", () => r("fight")], ["↩ 先不要", () => r("")]]));
+    if (!pick) return false;
+    if (pick === "gold") {
+      if (S.gold < 30) { await sayP([{ t: `你只有 ${S.gold} 枚金幣，不夠……（選「打退海盜」也可以喔！）` }]); return false; }
+      S.gold -= 30; save();
+    } else {
+      const t = tier(), r = await battle({ name: "擋路的海上強盜", img: "S05", hp: 50 + 12 * t, atk: [5 + 2 * t, 8 + 3 * t] });
+      if (r === "lose") { S.hull = 60; save(); await sayP([{ w: "anchor", t: "沒關係，先回港口修好船，再來一次！" }]); return false; }
+      await sayP([{ t: "海上強盜被打跑了！" }]);
+    }
+    S.flags["route_" + to] = 1; save();
+    await sayP([{ w: "anchor", t: `好！以後你要去${P.n}，長風號都載你去！` }]);
+    return true;
+  }
+  return true;
+}
+function lampPuzzle() {
+  return new Promise(done => {
+    let L = [0, 1, 0, 0], tries = 0;
+    const v = document.createElement("div"); v.className = "veil";
+    const draw = msg => {
+      v.innerHTML = `<div class="panel" style="width:min(80%,620px); text-align:center"><button class="btn red x" data-x>✕</button><h2>🏮 點亮四盞燈籠</h2>
+        <p>點一盞燈籠，它<b>和旁邊的燈籠</b>都會「亮的變暗、暗的變亮」。把四盞全部點亮！</p>
+        <div class="lamps">${L.map((on, i) => `<button class="lampb ${on ? "on" : ""}" data-l="${i}">🏮<small>${i + 1}</small></button>`).join("")}</div>
+        <p style="color:#8c2a1e;font-weight:900;min-height:1.4em">${msg || ""}</p>
+        <div class="row" style="justify-content:center"><button class="btn" data-r>↺ 重來</button><button class="btn" data-h>💡 提示</button></div></div>`;
+    };
+    v.onclick = e => {
+      const t = e.target.closest("[data-l],[data-r],[data-h],[data-x]") || e.target;
+      if (t === v || t.dataset.x != null) { v.remove(); return done(false); }
+      if (t.dataset.r != null) { L = [0, 1, 0, 0]; return draw(); }
+      if (t.dataset.h != null) {
+        if (S.hints >= hintMax()) return draw("💡 提示用完了！");
+        S.hints++; save(); const H = ["一次會影響三盞（自己和左右兩邊）。先想想：要讓第 1 盞亮起來，該點哪一盞？", "點第 1 盞，第 1、2 盞會一起變。點第 3 盞，第 2、3、4 盞會一起變。", "答案：先點第 1 盞，再點第 3 盞。"];
+        return draw("💡 " + H[Math.min(S.hints - 1, H.length - 1)]);
+      }
+      if (t.dataset.l != null) {
+        const i = +t.dataset.l; [i - 1, i, i + 1].forEach(k => { if (k >= 0 && k < 4) L[k] ^= 1; }); tries++;
+        if (L.every(x => x)) { draw("✨ 四盞全亮了！"); setTimeout(() => { v.remove(); done(true); }, 700); return; }
+        draw(tries >= 6 ? "好像繞遠路了……按「重來」再想一想？" : "");
+      }
+    };
+    draw(); stage.appendChild(v);
+  });
 }
 async function sail(to, d) {
   const from = S.at, A = PLACES[from], B = PLACES[to], sh = $("#shipmark");
@@ -2090,6 +2168,10 @@ const WHALE_Q = [
   ["第三章：幽靈船長老錨，和爺爺林海天是什麼關係？", ["從小一起長大的好夥伴", "互相搶寶藏的對手", "從來沒見過面"], 0],
   ["第四章：哪一條線索，證明鐵崴的命令書是假的？", ["牆上的大海圖", "航海日誌：那幾天暴風雨封港", "守衛的換班表"], 1]
 ];
+const WHALE_Q2 = [   // 船不夠大時，天鯨游下來接你，多問兩題
+  ["第五章：熔岩火島那塊假的太陽金，和真的比起來怎麼樣？", ["比較重", "比較輕", "一模一樣重"], 1],
+  ["第五章：在極光冰港的冰面上划船，船什麼時候才會停下來？", ["划一下就停", "撞到冰山或碰到邊邊", "數到十就停"], 1]
+];
 SCENES.sky = () => {
   ensure(); S.at = "sky"; S.flags.resume = "sky"; save();
   setBg("P12"); topbar("天鯨之海");
@@ -2099,6 +2181,7 @@ SCENES.sky = () => {
   hot(82, 12, 14, 20, "浮空小島", () => say([{ t: "遠方還有幾座小小的浮空島，慢慢地在雲上漂著。" }]), { seen: 1 });
   if (S.flags.whaleDone && !(S.flags.ch5 && S.flags.ending === "lone")) sign(70, 70, "🚪 方舟的大門", S.flags.ch5 ? "" : "前進！", () => go("gate"), S.flags.ch5 ? "" : "new");
   sign(4, 70, "🗺️ 出航", "打開海圖", () => go("chart"));
+  if (myLv() >= 120 || (PASS && PASS.role === "teacher")) sign(80, 40, "✨ 隱藏的浮空島", myLv() >= 120 ? "黃金旗艦限定" : "老師試玩", () => go("skyisle"), S.flags.skyEgg ? "" : "new");
   if (!S.flags.skyIntro) { S.flags.skyIntro = 1; save(); say([{ t: "雲海上，一頭好大好大的鯨魚，背著一整座小島，慢慢地游過夕陽。" }, { t: "鯨魚轉過頭來，金色的大眼睛看著你。" }], whaleTalk); }
 };
 function whaleTalk() {
@@ -2106,15 +2189,16 @@ function whaleTalk() {
   say([
     { w: "skywhale", t: "……林海天的孫子。我是天鯨，替方舟守了一千年的門。" },
     { w: "skywhale", t: "霧之王最想要的，就是方舟裡的「記憶圖書館」。他偷走大家的記憶，就是想讓人忘記方舟在哪裡。" },
-    { w: "skywhale", t: "所以，只有「沒有忘記」的人，才能打開方舟。讓我看看，你還記得你的旅程嗎？" }
+    { w: "skywhale", t: "所以，只有「沒有忘記」的人，才能打開方舟。讓我看看，你還記得你的旅程嗎？" },
+    ...(S.flags.skyLow ? [{ w: "skywhale", t: "你的船還太小，飛不到我身邊，是我游下雲海來接你的。所以，我要多問你兩題。" }] : [])
   ], whaleQuiz);
 }
 function whaleQuiz() {
-  let i = 0, msg = "";
+  let i = 0, msg = ""; const QS = S.flags.skyLow ? WHALE_Q.concat(WHALE_Q2) : WHALE_Q;
   const v = document.createElement("div"); v.className = "veil";
   const draw = () => {
-    const [q, opts] = WHALE_Q[i];
-    v.innerHTML = `<div class="panel" style="width:min(84%,720px); text-align:center"><button class="btn red x" data-x>✕</button><h2>🐋 天鯨的考驗（${i + 1} / ${WHALE_Q.length}）</h2>
+    const [q, opts] = QS[i];
+    v.innerHTML = `<div class="panel" style="width:min(84%,720px); text-align:center"><button class="btn red x" data-x>✕</button><h2>🐋 天鯨的考驗（${i + 1} / ${QS.length}）</h2>
       <p>${q}</p><div class="choices" style="position:static;transform:none">${opts.map((o, k) => `<button class="btn gold" data-a="${k}">${o}</button>`).join("")}</div>
       <p style="color:#8c2a1e;font-weight:900;min-height:1.5em">${msg}</p></div>`;
   };
@@ -2122,7 +2206,7 @@ function whaleQuiz() {
     const t = e.target.closest("[data-a],[data-x]") || e.target;
     if (t === v || t.dataset.x != null) return v.remove();
     if (t.dataset.a == null) return;
-    if (+t.dataset.a === WHALE_Q[i][2]) { i++; msg = ""; if (i >= WHALE_Q.length) { v.remove(); S.flags.whaleDone = 1; save(); return arkRise(); } draw(); }
+    if (+t.dataset.a === QS[i][2]) { i++; msg = ""; if (i >= QS.length) { v.remove(); S.flags.whaleDone = 1; save(); return arkRise(); } draw(); }
     else { S.wrong++; save(); msg = "天鯨輕輕搖頭：「再想一想……」（想不起來的話，翻翻📒線索筆記本吧！）"; draw(); }
   };
   draw(); stage.appendChild(v);
@@ -2135,6 +2219,22 @@ function arkRise() {
     { w: "hero", t: "那就是……五維度方舟！爺爺，你就在裡面嗎？" }
   ], () => go("gate"));
 }
+
+// ── 黃金旗艦限定：隱藏的浮空島 ──
+SCENES.skyisle = () => {
+  S.flags.resume = "sky"; save();
+  setBg("P12", `<div class="tablet"><b>🌟 到過這裡的航海家 🌟</b><br>第一代方舟船長・青嵐<br>老錨<br>林海天<br>${S.flags.skyEgg ? esc(MY) : "＿＿＿＿"}</div>`, "transform:scale(2.6);transform-origin:89% 20%");
+  topbar("隱藏的浮空島");
+  sign(4, 70, "🐋 回天鯨背上", "", () => go("sky"));
+  if (S.flags.skyEgg) return;
+  say([
+    { t: "黃金旗艦張開金色的帆，飛得比雲還高，降落在一座小小的浮空島上。" },
+    { t: "島的中間立著一塊石碑，上面刻著幾個名字……還有一個空格。" },
+    { w: "hero", t: "老錨……林海天……爺爺和老錨小時候，也飛到過這裡！" },
+    { w: "skywhale", t: "只有船夠大、夠堅固的航海家，才飛得到這裡。孩子，把你的名字也刻上去吧。" },
+    { t: "你用小刀，一筆一畫地把自己的名字刻在石碑上。石碑旁邊的小箱子裡，有 100 枚古老的金幣和一顆會唱歌的貝殼。（💰 +100）" }
+  ], () => { S.flags.skyEgg = 1; S.gold += 100; save(); addFound("P12"); go("skyisle"); });
+};
 
 // ── 方舟大門 ──
 const SLOTS = [[34, 24], [41.5, 18.5], [50, 14], [58.5, 18.5], [66, 24.5]];
